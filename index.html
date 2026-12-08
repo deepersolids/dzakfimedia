@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="id" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Futuristic Portfolio & Project Preview</title>
+  <script>
+    (function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const theme = urlParams.get('theme') || localStorage.getItem('theme');
+      if (theme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+  
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
+  
+  
+  <!-- Font & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* PROTEKSI: Mencegah Seleksi Teks & Gambar */
+    * {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+    
+    .font-orbitron {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* Glassmorphism Card Style */
+    .dark .glass-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .dark .glass-card:hover {
+      border-color: rgba(56, 189, 248, 0.5);
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.25);
+    }
+
+    html:not(.dark) .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+    }
+
+    html:not(.dark) .glass-card:hover {
+      border-color: rgba(14, 165, 233, 0.4);
+      box-shadow: 0 10px 25px rgba(14, 165, 233, 0.15);
+    }
+
+    /* Card Glow Effect Sesuai Gambar Reference */
+    .work-card {
+      position: relative;
+      background: rgba(20, 20, 35, 0.6);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 1.25rem;
+      transition: all 0.3s ease;
+    }
+
+    .work-card:hover {
+      border-color: rgba(192, 132, 252, 0.8);
+      transform: translateY(-5px);
+      box-shadow: 0 0 20px rgba(192, 132, 252, 0.3);
+    }
+
+    .text-glow {
+      text-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
+    }
+
+    .bg-gradient-glow {
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 50%, #a855f7 100%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      z-index: -1;
+      opacity: 0.35;
+      animation: float 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 50px) scale(1.1); }
+    }
+  </style>
+</head>
+<body class="relative bg-slate-50 text-slate-900 dark:bg-[#08070c] dark:text-slate-100 min-h-screen">
+
+  <!-- Background Animated Lights -->
+  <div class="orb w-96 h-96 bg-cyan-400 top-10 left-[-50px]"></div>
+  <div class="orb w-96 h-96 bg-purple-500 bottom-10 right-[-50px]" style="animation-delay: -5s;"></div>
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 left-0 w-full z-50 glass-card border-b border-slate-200 dark:border-white/10 px-6 py-4 flex justify-between items-center">
+    <div class="text-2xl font-bold font-orbitron text-transparent bg-clip-text bg-gradient-glow text-glow">
+      DZAKFIMEDIA<span class="text-slate-800 dark:text-white">.LAB</span>
+    </div>
+    
+    <ul class="hidden md:flex space-x-8 text-sm font-semibold tracking-wider">
+      <li><a href="#home" class="hover:text-cyan-400 transition-colors">HOME</a></li>
+      <li><a href="#selected-work" class="hover:text-cyan-400 transition-colors">WORK</a></li>
+      <li><a href="#projects" class="hover:text-cyan-400 transition-colors">PROJECTS</a></li>
+      <li><a href="#contact" class="hover:text-cyan-400 transition-colors">CONTACT</a></li>
+    </ul>
+
+    <div class="flex items-center gap-4">
+      <button id="theme-toggle" class="p-2.5 rounded-full glass-card hover:scale-110 transition text-slate-700 dark:text-cyan-400 border border-slate-300 dark:border-white/10">
+        <i data-lucide="moon" id="theme-icon-dark" class="w-5 h-5 hidden dark:block"></i>
+        <i data-lucide="sun" id="theme-icon-light" class="w-5 h-5 block dark:hidden text-amber-500"></i>
+      </button>
+
+      <button class="px-5 py-2 rounded-full bg-gradient-glow text-white font-semibold text-sm hover:opacity-90 transition transform hover:scale-105 shadow-lg shadow-cyan-500/20">
+        Hire Me
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section id="home" class="min-h-screen flex flex-col justify-center items-center text-center px-4 pt-20">
+    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card text-xs text-cyan-600 dark:text-cyan-400 font-semibold tracking-widest mb-6 uppercase border border-cyan-500/20">
+      <span class="w-2 h-2 rounded-full bg-cyan-500 animate-ping"></span>
+      Next-Gen Digital Solutions
+    </div>
+    <h1 class="text-4xl md:text-7xl font-extrabold font-orbitron mb-6 leading-tight max-w-4xl">
+      CRAFTING <span class="text-transparent bg-clip-text bg-gradient-glow text-glow">FUTURISTIC</span> DIGITAL EXPERIENCES
+    </h1>
+    <p class="text-slate-600 dark:text-slate-400 text-base md:text-xl max-w-2xl mb-10">
+      Portfolio & Project Showcase karya profesional dengan teknologi modern, visual memukau, dan arsitektur berperforma tinggi.
+    </p>
+    
+    <div class="mb-12">
+      <a href="#selected-work" class="px-8 py-3 rounded-full bg-gradient-glow text-white font-orbitron font-bold text-sm tracking-wider uppercase shadow-lg shadow-cyan-500/40 hover:scale-105 transition duration-300 inline-block">
+        EXPLORE PROJECTS
+      </a>
+    </div>
+  </section>
+
+  <!-- SECTION: SELECTED WORK (Sesuai Screenshot Reference) -->
+  <section id="selected-work" class="py-12 px-6 max-w-7xl mx-auto">
+    <!-- Section Header & Filter Tabs -->
+    <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+      <h2 onclick="navigateWithTheme('portofolio.html')" class="text-2xl md:text-3xl font-bold font-orbitron tracking-wider text-slate-800 dark:text-white">
+        SELECTED WORK
+      </h2>
+
+      <!-- Category Filter Buttons Sesuai Screenshot -->
+      <div class="flex items-center gap-6 text-xs font-orbitron tracking-widest">        
+		<button onclick="navigateWithTheme('portofolio.html')" class="flex items-center gap-2 text-cyan-400 border-b-2 border-cyan-400 pb-1 font-semibold">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i> PORTFOLIO
+        </button>
+        <button class="flex items-center gap-2 text-slate-400 hover:text-white transition pb-1">
+          <i data-lucide="folder" class="w-4 h-4"></i> PROJECTS
+        </button>
+      </div>
+    </div>
+
+    <!-- Cards Grid 4 Kolom -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      
+      <!-- Card 1: AETHER UI -->
+      <div class="work-card p-4 flex flex-col justify-between">
+        <div>
+          <div class="rounded-xl overflow-hidden mb-4 border border-white/10 bg-black/40">
+            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80" alt="Aether UI" class="w-full h-44 object-cover">
+          </div>
+          <h3 class="text-xl font-bold font-orbitron text-white mb-1">AETHER UI</h3>
+          <p class="text-xs text-slate-400 mb-4">Sleek Typography, Abstract UI Visuals</p>
+        </div>
+        <div class="flex justify-between items-center">
+          <div class="flex gap-2">
+            <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-semibold border border-cyan-500/30">UI/UX</span>
+            <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-semibold border border-purple-500/30">Neon</span>
+          </div>
+          <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+        </div>
+      </div>
+
+      <!-- Card 2: AURORA VR -->
+      <div class="work-card p-4 flex flex-col justify-between">
+        <div>
+          <div class="rounded-xl overflow-hidden mb-4 border border-white/10 bg-black/40">
+            <img src="https://images.unsplash.com/photo-1592478411213-6153e4ebc07d?auto=format&fit=crop&w=600&q=80" alt="Aurora VR" class="w-full h-44 object-cover">
+          </div>
+          <h3 class="text-xl font-bold font-orbitron text-white mb-1">AURORA VR</h3>
+          <p class="text-xs text-slate-400 mb-4">VR Visuals</p>
+        </div>
+        <div class="flex justify-between items-center">
+          <div class="flex gap-2">
+            <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-semibold border border-cyan-500/30">VR</span>
+            <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-semibold border border-cyan-500/30">3D</span>
+          </div>
+          <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+        </div>
+      </div>
+
+      <!-- Card 3: NEBULA DASH -->
+      <div class="work-card p-4 flex flex-col justify-between">
+        <div>
+          <div class="rounded-xl overflow-hidden mb-4 border border-white/10 bg-black/40">
+            <img src="https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=600&q=80" alt="Nebula Dash" class="w-full h-44 object-cover">
+          </div>
+          <h3 class="text-xl font-bold font-orbitron text-white mb-1">NEBULA DASH</h3>
+          <p class="text-xs text-slate-400 mb-4">Interface Visuals</p>
+        </div>
+        <div class="flex justify-between items-center">
+          <div class="flex gap-2">
+            <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-semibold border border-cyan-500/30">Dev</span>
+            <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-semibold border border-cyan-500/30">Web</span>
+          </div>
+          <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+        </div>
+      </div>
+
+      <!-- Card 4: CRYSTAL APP -->
+      <div class="work-card p-4 flex flex-col justify-between">
+        <div>
+          <div class="rounded-xl overflow-hidden mb-4 border border-white/10 bg-black/40">
+            <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=600&q=80" alt="Crystal App" class="w-full h-44 object-cover">
+          </div>
+          <h3 class="text-xl font-bold font-orbitron text-white mb-1">CRYSTAL APP</h3>
+          <p class="text-xs text-slate-400 mb-4">Mobile App Visuals</p>
+        </div>
+        <div class="flex justify-between items-center">
+          <div class="flex gap-2">
+            <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-semibold border border-cyan-500/30">App</span>
+            <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-semibold border border-cyan-500/30">IxD</span>
+          </div>
+          <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Auto-Slide Slider Section -->
+  <section id="projects" class="py-20 px-6 max-w-7xl mx-auto">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl md:text-5xl font-bold font-orbitron mb-4">FEATURED <span class="text-cyan-500 dark:text-cyan-400">PROJECTS</span></h2>
+      <p class="text-slate-600 dark:text-slate-400">Project Pilihan Berperforma Tinggi</p>
+    </div>
+
+    <div class="relative overflow-hidden rounded-2xl glass-card p-4 md:p-8">
+      <div id="slider-track" class="flex transition-transform duration-700 ease-out">
+        
+        <div class="w-full flex-shrink-0 grid md:grid-cols-2 gap-8 items-center p-4">
+          <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-white/10">
+            <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80" alt="Project 1" class="w-full h-64 md:h-80 object-cover">
+          </div>
+          <div>
+            <span class="text-xs text-cyan-400 font-orbitron uppercase tracking-widest font-semibold">Cybersecurity & AI</span>
+            <h3 class="text-2xl md:text-4xl font-bold mt-2 mb-4 font-orbitron">AI Cyber Sentinel Dashboard</h3>
+            <p class="text-slate-400 mb-6 text-sm md:text-base">Platform pemantauan ancaman siber real-time berbasis Machine Learning.</p>
+            <a href="#" class="inline-flex items-center gap-2 text-cyan-400 font-semibold text-sm">View Project <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+          </div>
+        </div>
+
+        <div class="w-full flex-shrink-0 grid md:grid-cols-2 gap-8 items-center p-4">
+          <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-white/10">
+            <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80" alt="Project 2" class="w-full h-64 md:h-80 object-cover">
+          </div>
+          <div>
+            <span class="text-xs text-purple-400 font-orbitron uppercase tracking-widest font-semibold">Web3 & FinTech</span>
+            <h3 class="text-2xl md:text-4xl font-bold mt-2 mb-4 font-orbitron">Aether Web3 Crypto Wallet</h3>
+            <p class="text-slate-400 mb-6 text-sm md:text-base">Aplikasi dompet digital terdesentralisasi dengan enkripsi multi-layer.</p>
+            <a href="#" class="inline-flex items-center gap-2 text-purple-400 font-semibold text-sm">View Project <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+          </div>
+        </div>
+
+      </div>
+
+      <button id="prev-btn" class="absolute left-4 top-1/2 -translate-y-1/2 p-3 glass-card rounded-full"><i data-lucide="chevron-left"></i></button>
+      <button id="next-btn" class="absolute right-4 top-1/2 -translate-y-1/2 p-3 glass-card rounded-full"><i data-lucide="chevron-right"></i></button>
+      <div class="flex justify-center gap-3 mt-6" id="dots-container"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact" class="border-t border-slate-200 dark:border-white/10 py-12 text-center glass-card mt-20">
+    <div class="max-w-4xl mx-auto px-6">
+      <h3 class="text-2xl md:text-4xl font-bold font-orbitron mb-4">READY TO BUILD SOMETHING <span class="text-cyan-500 dark:text-cyan-400">AMAZING?</span></h3>
+      <p class="text-slate-600 dark:text-slate-400 mb-8">Hubungi saya untuk diskusi project profesional atau kolaborasi.</p>
+      <a href="mailto:your-email@domain.com" class="inline-block px-8 py-3 rounded-full bg-gradient-glow text-white font-bold hover:shadow-cyan-500/50 shadow-lg transition duration-300">
+        Start A Conversation
+      </a>
+      <div class="mt-8 text-xs text-slate-500 font-mono">&copy; 2026 DZAKFIMEDIA.LAB — All Rights Reserved.</div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT UNTUK KEAMANAN (ANTI-COPAS / ANTI-INSPECT) & EFEK -->
+  <script>
+    lucide.createIcons();
+
+    // ====================================================
+    // FITUR KEAMANAN: DISABLE RIGHT CLICK & SHORTCUTS
+    // ====================================================
+
+    // 1. Mencegah Klik Kanan
+    document.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+    });
+
+    // 2. Mencegah Shortcut Keyboard Inspect Element & Copy
+    document.addEventListener('keydown', function (e) {
+      // F12
+      if (e.keyCode === 123) {
+        e.preventDefault();
+        return false;
+      }
+      // Ctrl + Shift + I / J / C
+      if (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) {
+        e.preventDefault();
+        return false;
+      }
+      // Ctrl + U (View Source)
+      if (e.ctrlKey && e.keyCode === 85) {
+        e.preventDefault();
+        return false;
+      }
+      // Ctrl + S (Save Page)
+      if (e.ctrlKey && e.keyCode === 83) {
+        e.preventDefault();
+        return false;
+      }
+      // Ctrl + C (Copy)
+      if (e.ctrlKey && e.keyCode === 67) {
+        e.preventDefault();
+        return false;
+      }
+    });
+
+    // 3. Mencegah Drag Image (Gambar tidak bisa ditarik/didownload)
+    document.addEventListener('dragstart', function (e) {
+      if (e.target.tagName === 'IMG') {
+        e.preventDefault();
+      }
+    });
+	
+	// 2. FUNGSI NAVIGASI TEMA (Mengirim status saat klik pindah halaman)
+    function navigateWithTheme(url) {
+      const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+      window.location.href = url + '?theme=' + currentTheme;
+    }
+
+    // ====================================================
+    // THEME SWITCHER & LOCALSTORAGE SYNC LOGIC (FIXED)
+    // ====================================================
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const htmlElement = document.documentElement;
+
+    // Function untuk menerapkan dan menyimpan tema
+    function applyTheme(theme) {
+      if (theme === 'light') {
+        htmlElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+      } else {
+        htmlElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+
+    // PERBAIKAN: Membaca parameter dari URL terlebih dahulu, 
+    // jika tidak ada baru membaca dari localStorage.
+    const urlParams = new URLSearchParams(window.location.search);
+    const themeFromUrl = urlParams.get('theme');
+    const themeFromStorage = localStorage.getItem('theme');
+    
+    // Prioritaskan tema dari URL (hasil perpindahan halaman), 
+    // lalu simpan ke localStorage agar permanen.
+    const finalTheme = themeFromUrl || themeFromStorage || 'dark';
+    applyTheme(finalTheme);
+
+    // Event listener saat tombol toggle diklik
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = htmlElement.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    });
+
+    // Carousel Slider Logic
+    const track = document.getElementById('slider-track');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const dotsContainer = document.getElementById('dots-container');
+
+    const slides = Array.from(track.children);
+    let currentIndex = 0;
+
+    slides.forEach((_, index) => {
+      const dot = document.createElement('button');
+      dot.className = `h-3 rounded-full transition-all duration-300 ${index === 0 ? 'bg-cyan-500 w-8' : 'bg-white/20 w-3'}`;
+      dot.addEventListener('click', () => goToSlide(index));
+      dotsContainer.appendChild(dot);
+    });
+
+    const dots = Array.from(dotsContainer.children);
+
+    function updateSlider() {
+      track.style.transform = `translateX(-${currentIndex * 100}%)`;
+      dots.forEach((dot, index) => {
+        dot.className = index === currentIndex 
+          ? 'w-8 h-3 rounded-full bg-cyan-500 transition-all duration-300' 
+          : 'w-3 h-3 rounded-full bg-white/20 transition-all duration-300';
+      });
+    }
+
+    function goToSlide(index) {
+      currentIndex = index;
+      updateSlider();
+    }
+
+    nextBtn.addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % slides.length;
+      updateSlider();
+    });
+
+    prevBtn.addEventListener('click', () => {
+      currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+      updateSlider();
+    });
+
+    setInterval(() => {
+      currentIndex = (currentIndex + 1) % slides.length;
+      updateSlider();
+    }, 5000);
+  </script>
+</body>
+</html>
