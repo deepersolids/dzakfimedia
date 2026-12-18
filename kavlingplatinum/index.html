@@ -940,7 +940,33 @@
             </div>
           </div>
         </div>
-
+		
+		<!-- 3B. Input Hasil Suara Resmi (Manual) -->
+        <div class="p-4 rounded-2xl bg-gold-500/10 border border-gold-500/40 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-navy-900">Input Hasil Suara Resmi (Manual)</span>
+            <span class="px-2 py-0.5 rounded-full bg-gold-500 text-navy-950 text-[10px] font-bold uppercase">Sinkron Cloud</span>
+          </div>
+          <p class="text-xs text-platinum-600">Gunakan form ini jika ingin memasukkan/menyesuaikan total suara sah dari penghitungan kertas di TPS agar tampil di grafik &amp; Berita Acara.</p>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-navy-800 mb-1">Suara Calon 1</label>
+              <input type="number" id="adminVote1" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-platinum-300 bg-white text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-navy-800 mb-1">Suara Calon 2</label>
+              <input type="number" id="adminVote2" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-platinum-300 bg-white text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-navy-800 mb-1">Suara Calon 3</label>
+              <input type="number" id="adminVote3" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-platinum-300 bg-white text-sm font-bold" />
+            </div>
+          </div>
+          <button type="button" onclick="window.adminSaveManualVotes()" class="w-full py-2.5 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold hover:bg-navy-800 transition-colors">
+            Simpan Hasil Suara Resmi ke Database
+          </button>
+        </div>
+		
         <div class="p-4 rounded-2xl bg-platinum-50 border border-platinum-200 space-y-3">
           <div class="flex items-center justify-between">
             <span class="font-bold text-navy-900">2. Generator Token Unik Warga</span>
@@ -1632,6 +1658,12 @@
       if (vmEl) vmEl.value = appState.verifyMode;
       const tcEl = document.getElementById('adminTokenCount');
       if (tcEl) tcEl.textContent = (appState.tokens || []).length;
+	  const v1El = document.getElementById('adminVote1');
+      const v2El = document.getElementById('adminVote2');
+      const v3El = document.getElementById('adminVote3');
+      if (v1El) v1El.value = appState.votes['1'] || 0;
+      if (v2El) v2El.value = appState.votes['2'] || 0;
+      if (v3El) v3El.value = appState.votes['3'] || 0;
 
       const editor = document.getElementById('adminCandidatesEditor');
       if (editor) {
@@ -1665,6 +1697,26 @@
       showToast(`Status pemilihan diubah menjadi: ${status.toUpperCase()}`);
     };
     window.adminSaveDpt = async () => {
+	  window.adminSaveManualVotes = async () => {
+      const v1 = Math.max(0, parseInt(document.getElementById('adminVote1').value, 10) || 0);
+      const v2 = Math.max(0, parseInt(document.getElementById('adminVote2').value, 10) || 0);
+      const v3 = Math.max(0, parseInt(document.getElementById('adminVote3').value, 10) || 0);
+      const newVotes = { '1': v1, '2': v2, '3': v3 };
+
+      try {
+        if (isFirebaseReady) {
+          await setDoc(tallyDocRef(), newVotes);
+        } else {
+          appState.votes = newVotes;
+          saveLocalState();
+        }
+        renderAll();
+        showToast(`Hasil suara resmi disimpan! (C1: ${v1}, C2: ${v2}, C3: ${v3})`);
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan hasil suara ke database.');
+      }
+      };
       const val = Math.max(1, Number(document.getElementById('adminDptInput').value) || 100);
       await saveConfigPartial({ dpt: val });
       showToast(`Jumlah DPT diperbarui menjadi ${val}.`);
