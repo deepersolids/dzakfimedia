@@ -705,6 +705,9 @@
             </div>
           </div>
         </div>
+		
+		<!-- Perbandingan E-Voting Online vs Hasil Resmi TPS (Otomatis muncul jika diisi) -->
+        <div id="officialTpsComparisonCard" class="hidden bg-white rounded-3xl p-6 sm:p-7 border-2 border-gold-500/50 shadow-sm no-print"></div>
 
         <!-- Final Official Announcement & Winner Card -->
         <div id="finalAnnouncementCard" class="relative overflow-hidden rounded-3xl bg-navy-950 text-white border-2 border-gold-500/60 p-7 sm:p-10 text-center shadow-luxury no-print">
@@ -735,6 +738,11 @@
               <div><strong>Status:</strong> <span id="baStatus">Persiapan</span></div>
             </div>
           </div>
+		  
+		  <h4 class="font-bold text-navy-900 text-base mb-3 flex items-center gap-2">
+            <i data-lucide="vote" class="w-4 h-4 text-navy-800"></i>
+            Hasil Polling E-Voting Online (Sesuai Daftar Hadir Digital)
+          </h4>
 
           <div class="overflow-x-auto mb-8">
             <table class="w-full text-sm text-left border-collapse">
@@ -749,6 +757,30 @@
               </thead>
               <tbody id="baRankingBody" class="divide-y divide-platinum-200"></tbody>
             </table>
+          </div>
+		  
+		  <div id="baOfficialSection" class="hidden mb-8">
+            <h4 class="font-bold text-navy-900 text-base mb-3 flex items-center gap-2">
+              <i data-lucide="badge-check" class="w-4 h-4 text-gold-600"></i>
+              Rekapitulasi Hasil Resmi TPS (Manual / Penetapan Panitia)
+            </h4>
+            <div class="overflow-x-auto border border-gold-500/40 rounded-xl">
+              <table class="w-full text-sm text-left border-collapse">
+                <thead>
+                  <tr class="bg-gold-500/20 text-navy-900">
+                    <th class="px-4 py-3">Peringkat</th>
+                    <th class="px-4 py-3">No. Urut</th>
+                    <th class="px-4 py-3">Nama Kandidat</th>
+                    <th class="px-4 py-3 text-right">E-Voting</th>
+                    <th class="px-4 py-3 text-right">Resmi TPS</th>
+                    <th class="px-4 py-3 text-right">% Resmi</th>
+                    <th class="px-4 py-3 text-right">Selisih</th>
+                  </tr>
+                </thead>
+                <tbody id="baOfficialBody" class="divide-y divide-platinum-200"></tbody>
+              </table>
+            </div>
+            <p id="baOfficialSummary" class="text-xs text-platinum-500 mt-2 font-medium"></p>
           </div>
 
           <div>
@@ -1257,6 +1289,21 @@
         appState.attendance = list;
         renderBeritaAcara();
       }, (err) => console.error('Registry listener error:', err));
+	  
+	  const officialRef = doc(db, 'artifacts', appId, 'public', 'data', 'rt_election', 'official_tally');
+      onSnapshot(officialRef, (snap) => {
+        if (snap.exists()) {
+          const o = snap.data();
+          appState.officialVotes = {
+            '1': Number(o['1']) || 0,
+            '2': Number(o['2']) || 0,
+            '3': Number(o['3']) || 0
+          };
+        } else {
+          appState.officialVotes = null;
+        }
+        renderAll();
+      }, (err) => console.error('Official tally listener error:', err));
     }
 
     async function checkDeviceLockCloud() {
@@ -1331,7 +1378,17 @@
       renderVotingBox();
       renderResults();
       renderBeritaAcara();
-      renderAdminPanelFields();
+      renderOfficialComparison();
+      const adminModal = document.getElementById('adminModal');
+      const adminContent = document.getElementById('adminPanelContent');
+      const isAdminOpenAndUnlocked =
+        adminModal && !adminModal.classList.contains('hidden') &&
+        adminContent && !adminContent.classList.contains('hidden');
+      const tcEl = document.getElementById('adminTokenCount');
+      if (tcEl) tcEl.textContent = (appState.tokens || []).length;
+      if (!isAdminOpenAndUnlocked) {
+        renderAdminPanelFields();
+      }
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1524,6 +1581,125 @@
         }
       }
     }
+	
+	function renderOfficialComparison() {
+      const card = document.getElementById('officialTpsComparisonCard');
+      const baSec = document.getElementById('baOfficialSection');
+      const baBody = document.getElementById('baOfficialBody');
+      const baSummary = document.getElementById('baOfficialSummary');
+      const ov = appState.officialVotes;
+
+      if (!ov) {
+        if (card) card.classList.add('hidden');
+        if (baSec) baSec.classList.add('hidden');
+        return;
+      }
+
+      const ev1 = appState.votes['1'] || 0;
+      const ev2 = appState.votes['2'] || 0;
+      const ev3 = appState.votes['3'] || 0;
+      const evTotal = ev1 + ev2 + ev3;
+
+      const of1 = ov['1'] || 0;
+      const of2 = ov['2'] || 0;
+      const of3 = ov['3'] || 0;
+      const ofTotal = of1 + of2 + of3;
+
+      const formatDiff = (n) => (n > 0 ? `+${n}` : `${n}`);
+      const rows = appState.candidates.map(c => {
+        const ev = appState.votes[c.id] || 0;
+        const off = ov[c.id] || 0;
+        const evPct = evTotal > 0 ? Math.round((ev / evTotal) * 100) : 0;
+        const offPct = ofTotal > 0 ? Math.round((off / ofTotal) * 100) : 0;
+        return { ...c, ev, off, evPct, offPct, diff: off - ev };
+      });
+
+      const rankedOff = [...rows].sort((a, b) => b.off - a.off || Number(a.num) - Number(b.num));
+      const topOff = rankedOff[0];
+      const offTies = rankedOff.filter(r => r.off === topOff.off);
+      const leaderNote = ofTotal === 0
+        ? 'Belum ada suara resmi tercatat.'
+        : offTies.length > 1
+          ? `Hasil seri (${topOff.off} suara): ${offTies.map(t => t.name).join(' & ')}`
+          : `Suara resmi tertinggi: ${topOff.name} (${topOff.off} suara / ${topOff.offPct}%)`;
+
+      if (card) {
+        card.classList.remove('hidden');
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gold-500/20 text-gold-700 flex items-center justify-center shrink-0">
+                <i data-lucide="scale" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-navy-900 text-lg">Perbandingan: E-Voting Online vs Hasil Resmi TPS</h3>
+                <p class="text-xs text-platinum-500">Data E-Voting tetap tersimpan utuh terpisah dari input hasil resmi TPS.</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-gold-500/15 border border-gold-500/40 text-gold-700 text-[11px] font-bold uppercase self-start sm:self-auto">
+              Data Resmi Tersedia
+            </span>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3 mb-5">
+            <div class="p-4 rounded-2xl bg-platinum-50 border border-platinum-200">
+              <div class="text-[11px] font-semibold text-platinum-500">Total E-Voting Online</div>
+              <div class="text-2xl font-extrabold text-navy-900 tabular-nums">${evTotal}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-gold-500/10 border border-gold-500/40">
+              <div class="text-[11px] font-semibold text-gold-700">Total Hasil Resmi TPS</div>
+              <div class="text-2xl font-extrabold text-navy-900 tabular-nums">${ofTotal}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-navy-900 text-white">
+              <div class="text-[11px] font-semibold text-platinum-300">Selisih (Resmi - Online)</div>
+              <div class="text-2xl font-extrabold text-gold-400 tabular-nums">${formatDiff(ofTotal - evTotal)}</div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-platinum-200 rounded-2xl">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-platinum-100 text-navy-900 text-xs uppercase tracking-wider">
+                  <th class="px-4 py-3">Kandidat</th>
+                  <th class="px-4 py-3 text-right">E-Voting Online</th>
+                  <th class="px-4 py-3 text-right">Hasil Resmi TPS</th>
+                  <th class="px-4 py-3 text-right">Selisih</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-platinum-200">
+                ${rows.map(r => `
+                  <tr>
+                    <td class="px-4 py-3 font-semibold text-navy-900">Calon ${r.num} — ${r.name}</td>
+                    <td class="px-4 py-3 text-right tabular-nums">${r.ev} <span class="text-xs text-platinum-500">(${r.evPct}%)</span></td>
+                    <td class="px-4 py-3 text-right font-bold text-gold-700 tabular-nums">${r.off} <span class="text-xs font-normal text-platinum-500">(${r.offPct}%)</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-xs font-bold text-navy-800 tabular-nums">${formatDiff(r.diff)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs text-platinum-500 mt-3 font-medium">${leaderNote}</p>
+        `;
+      }
+
+      if (baSec && baBody) {
+        baSec.classList.remove('hidden');
+        baBody.innerHTML = rankedOff.map((r, i) => `
+          <tr>
+            <td class="px-4 py-3 font-bold text-navy-900">#${i + 1}</td>
+            <td class="px-4 py-3">Calon ${r.num}</td>
+            <td class="px-4 py-3 font-semibold text-navy-900">${r.name}</td>
+            <td class="px-4 py-3 text-right tabular-nums">${r.ev}</td>
+            <td class="px-4 py-3 text-right font-bold text-gold-700 tabular-nums">${r.off}</td>
+            <td class="px-4 py-3 text-right font-bold tabular-nums">${r.offPct}%</td>
+            <td class="px-4 py-3 text-right font-mono text-xs tabular-nums">${formatDiff(r.diff)}</td>
+          </tr>
+        `).join('');
+        if (baSummary) {
+          baSummary.textContent = `Total E-Voting Online: ${evTotal} suara • Total Hasil Resmi TPS: ${ofTotal} suara • Selisih: ${formatDiff(ofTotal - evTotal)} suara (${leaderNote})`;
+        }
+      }
+    }
 
     function renderBeritaAcara() {
       const total = (appState.votes['1'] || 0) + (appState.votes['2'] || 0) + (appState.votes['3'] || 0);
@@ -1658,12 +1834,13 @@
       if (vmEl) vmEl.value = appState.verifyMode;
       const tcEl = document.getElementById('adminTokenCount');
       if (tcEl) tcEl.textContent = (appState.tokens || []).length;
-	  const v1El = document.getElementById('adminVote1');
+	  const ov = appState.officialVotes || { '1': 0, '2': 0, '3': 0 };
+      const v1El = document.getElementById('adminVote1');
       const v2El = document.getElementById('adminVote2');
       const v3El = document.getElementById('adminVote3');
-      if (v1El) v1El.value = appState.votes['1'] || 0;
-      if (v2El) v2El.value = appState.votes['2'] || 0;
-      if (v3El) v3El.value = appState.votes['3'] || 0;
+      if (v1El) v1El.value = ov['1'] || 0;
+      if (v2El) v2El.value = ov['2'] || 0;
+      if (v3El) v3El.value = ov['3'] || 0;
 
       const editor = document.getElementById('adminCandidatesEditor');
       if (editor) {
@@ -1696,31 +1873,34 @@
       await saveConfigPartial({ status });
       showToast(`Status pemilihan diubah menjadi: ${status.toUpperCase()}`);
     };
-    window.adminSaveDpt = async () => {
-	  window.adminSaveManualVotes = async () => {
-      const v1 = Math.max(0, parseInt(document.getElementById('adminVote1').value, 10) || 0);
-      const v2 = Math.max(0, parseInt(document.getElementById('adminVote2').value, 10) || 0);
-      const v3 = Math.max(0, parseInt(document.getElementById('adminVote3').value, 10) || 0);
-      const newVotes = { '1': v1, '2': v2, '3': v3 };
-
-      try {
-        if (isFirebaseReady) {
-          await setDoc(tallyDocRef(), newVotes);
-        } else {
-          appState.votes = newVotes;
-          saveLocalState();
-        }
-        renderAll();
-        showToast(`Hasil suara resmi disimpan! (C1: ${v1}, C2: ${v2}, C3: ${v3})`);
-      } catch (err) {
-        console.error(err);
-        showToast('Gagal menyimpan hasil suara ke database.');
-      }
-      };
+    window.adminSaveDpt = async () => {	  
       const val = Math.max(1, Number(document.getElementById('adminDptInput').value) || 100);
       await saveConfigPartial({ dpt: val });
       showToast(`Jumlah DPT diperbarui menjadi ${val}.`);
     };
+	
+	window.adminSaveManualVotes = async () => {
+      const v1 = Math.max(0, parseInt(document.getElementById('adminVote1').value, 10) || 0);
+      const v2 = Math.max(0, parseInt(document.getElementById('adminVote2').value, 10) || 0);
+      const v3 = Math.max(0, parseInt(document.getElementById('adminVote3').value, 10) || 0);
+      const officialVotes = { '1': v1, '2': v2, '3': v3 };
+
+      try {
+        if (isFirebaseReady) {
+          // Disimpan TERPISAH di dokumen 'official_tally' agar data E-Voting ('tally') tetap utuh
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'rt_election', 'official_tally'), officialVotes);
+        } else {
+          appState.officialVotes = officialVotes;
+          saveLocalState();
+        }
+        renderAll();
+        showToast(`Hasil Resmi TPS disimpan terpisah! (C1: ${v1}, C2: ${v2}, C3: ${v3})`);
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan hasil suara resmi.');
+      }
+     };
+	
     window.adminSaveVerifyMode = async () => {
       const mode = document.getElementById('adminVerifyMode').value;
       await saveConfigPartial({ verifyMode: mode });
@@ -1843,7 +2023,12 @@
       document.getElementById('modalCandMisi').textContent = c.misi;
       document.getElementById('candidateModal').classList.remove('hidden');
     };
-    window.openAdminModal = () => document.getElementById('adminModal').classList.remove('hidden');
+    window.openAdminModal = () => {
+      document.getElementById('adminModal').classList.remove('hidden');
+      if (!document.getElementById('adminPanelContent').classList.contains('hidden')) {
+        renderAdminPanelFields();
+      }
+    };
     window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
     window.navigateToSection = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
     window.closeMobileMenu = () => document.getElementById('mobileMenu').classList.add('hidden');
