@@ -126,7 +126,6 @@
       transform: translateY(0);
     }
 
-    /* Confetti animation for winner */
     @keyframes confettiFall {
       0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
       100% { transform: translateY(340px) rotate(720deg); opacity: 0; }
@@ -141,7 +140,6 @@
       pointer-events: none;
     }
 
-    /* Print styling for Berita Acara Digital */
     @media print {
       body * {
         visibility: hidden;
@@ -423,7 +421,6 @@
 
         <!-- Official Red-White + Midnight Navy Header Banner -->
         <div class="relative rounded-3xl overflow-hidden bg-navy-950 text-white border border-gold-500/35 shadow-luxury">
-          <!-- Subtle Red-White Ribbon Top Accent -->
           <div class="h-2 w-full bg-gradient-to-r from-merah-600 via-white to-merah-600"></div>
 
           <div class="p-6 sm:p-10 lg:p-12 relative">
@@ -528,7 +525,6 @@
                   <h3 class="font-serif text-2xl font-bold text-navy-900">Bilik Suara Digital (E-Voting)</h3>
                   <p class="text-xs sm:text-sm text-platinum-500 mt-0.5">Setiap perangkat &amp; blok rumah hanya dapat memberikan <strong>1 suara sah</strong>.</p>
                 </div>
-                <!-- Device Lock Status Indicator -->
                 <div id="deviceStatusBadge" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                   <i data-lucide="shield-check" class="w-4 h-4"></i>
                   <span>Memeriksa Perangkat...</span>
@@ -549,7 +545,6 @@
                   </div>
                 </div>
 
-                <!-- Digital Receipt (Secret Ballot: NO candidate name shown) -->
                 <div class="rounded-xl bg-navy-950 text-white p-5 space-y-2.5 text-sm border border-gold-500/30">
                   <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
                     <span class="text-platinum-300 text-xs uppercase tracking-wider font-bold">Bukti Partisipasi Digital</span>
@@ -598,13 +593,11 @@
                   </div>
                 </div>
 
-                <!-- Optional Token Field (shown when Token mode active) -->
                 <div id="tokenInputWrapper" class="hidden">
                   <label for="voterToken" class="block text-xs font-bold uppercase tracking-wider text-merah-600 mb-1.5">Kode Token Warga (Wajib)</label>
                   <input type="text" id="voterToken" placeholder="Masukkan token unik dari Panitia" class="w-full px-4 py-3 rounded-xl bg-merah-600/5 border border-merah-600/30 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-merah-600" />
                 </div>
 
-                <!-- Candidate Selection Radio -->
                 <div>
                   <span class="block text-xs font-bold uppercase tracking-wider text-navy-800 mb-2">Pilih Kandidat Ketua RT</span>
                   <div class="space-y-2.5" id="votingRadioOptions">
@@ -703,9 +696,7 @@
         <div class="grid lg:grid-cols-12 gap-6 no-print">
           <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-platinum-200 shadow-sm">
             <h3 class="font-bold text-navy-900 text-lg mb-5">Perolehan Suara Sementara</h3>
-            <div class="space-y-6" id="liveProgressBars">
-              <!-- Populated by JS -->
-            </div>
+            <div class="space-y-6" id="liveProgressBars"></div>
           </div>
           <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-platinum-200 shadow-sm flex flex-col">
             <h3 class="font-bold text-navy-900 text-lg mb-4">Visualisasi Grafik</h3>
@@ -745,7 +736,6 @@
             </div>
           </div>
 
-          <!-- Official Ranking Table -->
           <div class="overflow-x-auto mb-8">
             <table class="w-full text-sm text-left border-collapse">
               <thead>
@@ -757,13 +747,10 @@
                   <th class="px-4 py-3 text-right rounded-tr-xl">Persentase</th>
                 </tr>
               </thead>
-              <tbody id="baRankingBody" class="divide-y divide-platinum-200">
-                <!-- Populated by JS -->
-              </tbody>
+              <tbody id="baRankingBody" class="divide-y divide-platinum-200"></tbody>
             </table>
           </div>
 
-          <!-- Attendance Log (Anonymous choices) -->
           <div>
             <h4 class="font-bold text-navy-900 text-base mb-3 flex items-center gap-2">
               <i data-lucide="clipboard-check" class="w-4 h-4 text-gold-600"></i>
@@ -928,7 +915,6 @@
 
       <!-- Admin Content -->
       <div id="adminPanelContent" class="hidden p-5 sm:p-6 overflow-y-auto space-y-6 text-sm">
-        <!-- 1. Status & DPT -->
         <div class="p-4 rounded-2xl bg-platinum-50 border border-platinum-200 space-y-4">
           <div class="font-bold text-navy-900">1. Status Pemilihan &amp; Pengaturan DPT</div>
           <div class="grid sm:grid-cols-3 gap-2">
@@ -955,7 +941,6 @@
           </div>
         </div>
 
-        <!-- 2. Token Generator -->
         <div class="p-4 rounded-2xl bg-platinum-50 border border-platinum-200 space-y-3">
           <div class="flex items-center justify-between">
             <span class="font-bold text-navy-900">2. Generator Token Unik Warga</span>
@@ -967,7 +952,6 @@
           </div>
         </div>
 
-        <!-- 3. Upload Foto Calon, Poster & Edit Visi Misi -->
         <div class="p-4 rounded-2xl bg-platinum-50 border border-platinum-200 space-y-4">
           <div class="font-bold text-navy-900">3. Upload Foto Calon, Poster &amp; Visi-Misi</div>
           <div>
@@ -977,7 +961,6 @@
           <div id="adminCandidatesEditor" class="space-y-4 pt-2"></div>
         </div>
 
-        <!-- 4. Ekspor, Ubah PIN & Reset -->
         <div class="p-4 rounded-2xl bg-platinum-50 border border-platinum-200 space-y-3">
           <div class="font-bold text-navy-900">4. Ekspor Rekap, PIN &amp; Reset Data</div>
           <div class="flex flex-wrap gap-2">
@@ -1028,31 +1011,41 @@
   <!-- ==================== FIREBASE + APPLICATION LOGIC ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
       collection, onSnapshot, getDocs, runTransaction, increment
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Official Default State (Strictly 0 votes, NO dummy data)
+    // Konfigurasi Firebase Anda (Kavling Platinum)
+    const firebaseConfig = {
+      apiKey: "AIzaSyD9w_ntX0BoGLAtQNpz4b1DDH19Jv02sMM",
+      authDomain: "kavling-platinum.firebaseapp.com",
+      projectId: "kavling-platinum",
+      storageBucket: "kavling-platinum.firebasestorage.app",
+      messagingSenderId: "604842176494",
+      appId: "1:604842176494:web:4b4095ee88df6de051a8ff",
+      measurementId: "G-XF9X25J9K2"
+    };
+
+    // Foto default kandidat terhubung ke calon1.jpeg, calon2.jpeg, calon3.jpeg
     const DEFAULT_CANDIDATES = [
       {
         id: '1', num: '1', name: 'Nauval Agni Irvantoro S.I.Kom.',
         visi: 'Silakan isi visi resmi Calon 1 melalui Panel Panitia.',
         misi: 'Silakan isi misi & program kerja resmi Calon 1 melalui Panel Panitia.',
-        photo: ''
+        photo: 'calon1.jpeg'
       },
       {
         id: '2', num: '2', name: 'Lusfian Bagus Wijaya',
         visi: 'Silakan isi visi resmi Calon 2 melalui Panel Panitia.',
         misi: 'Silakan isi misi & program kerja resmi Calon 2 melalui Panel Panitia.',
-        photo: ''
+        photo: 'calon2.jpeg'
       },
       {
         id: '3', num: '3', name: 'Eko Prasetiyo Utomo',
         visi: 'Silakan isi visi resmi Calon 3 melalui Panel Panitia.',
         misi: 'Silakan isi misi & program kerja resmi Calon 3 melalui Panel Panitia.',
-        photo: ''
+        photo: 'calon3.jpeg'
       }
     ];
 
@@ -1065,7 +1058,7 @@
       votes: { '1': 0, '2': 0, '3': 0 },
       candidates: DEFAULT_CANDIDATES,
       tokens: [],
-      attendance: [] // [{ house, nameMasked, receipt, time }]
+      attendance: []
     };
 
     const GALLERY_ITEMS = [
@@ -1075,12 +1068,10 @@
       { title: 'Kebersamaan Warga', img: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80' }
     ];
 
-    // App Runtime State
     let appState = structuredClone(DEFAULT_STATE);
     let isFirebaseReady = false;
     let db = null;
-    let auth = null;
-    let appId = typeof __app_id !== 'undefined' ? __app_id : 'kavling-platinum-rt';
+    const appId = 'kavling-platinum-rt';
     let currentChartType = 'bar';
     let resultsChart = null;
     let localDeviceHash = '';
@@ -1096,13 +1087,9 @@
         const cookieMatch = document.cookie.match(/(?:^|; )kp_dev=([^;]+)/);
         if (cookieMatch) uuid = decodeURIComponent(cookieMatch[1]);
       }
-      if (!uuid) {
-        uuid = await readIdb(DEVICE_KEY);
-      }
-      if (!uuid) {
-        uuid = (crypto.randomUUID ? crypto.randomUUID() : 'dev-' + Math.random().toString(36).slice(2) + Date.now());
-      }
-      // Save redundantly
+      if (!uuid) uuid = await readIdb(DEVICE_KEY);
+      if (!uuid) uuid = (crypto.randomUUID ? crypto.randomUUID() : 'dev-' + Math.random().toString(36).slice(2) + Date.now());
+
       try { localStorage.setItem(DEVICE_KEY, uuid); } catch {}
       try { document.cookie = `kp_dev=${encodeURIComponent(uuid)}; max-age=31536000; path=/; SameSite=Lax`; } catch {}
       writeIdb(DEVICE_KEY, uuid);
@@ -1126,18 +1113,14 @@
     async function writeIdb(key, val) {
       const idb = await openIdb();
       if (!idb) return;
-      try {
-        const tx = idb.transaction('kv', 'readwrite');
-        tx.objectStore('kv').put(val, key);
-      } catch {}
+      try { idb.transaction('kv', 'readwrite').objectStore('kv').put(val, key); } catch {}
     }
     async function readIdb(key) {
       const idb = await openIdb();
       if (!idb) return null;
       return new Promise((resolve) => {
         try {
-          const tx = idb.transaction('kv', 'readonly');
-          const req = tx.objectStore('kv').get(key);
+          const req = idb.transaction('kv', 'readonly').objectStore('kv').get(key);
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => resolve(null);
         } catch { resolve(null); }
@@ -1161,41 +1144,26 @@
         if (savedReceipt) localReceipt = JSON.parse(savedReceipt);
       } catch {}
 
-      const hasConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
-      if (hasConfig) {
-        try {
-          const firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-          const app = initializeApp(firebaseConfig);
-          auth = getAuth(app);
-          db = getFirestore(app);
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        isFirebaseReady = true;
 
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
+        setCloudBadge('online', 'Tersinkron Firebase Real-Time');
+        document.getElementById('footerModeInfo').textContent = 'Terhubung ke Cloud Real-Time (Firebase Firestore)';
 
-          if (!auth.currentUser) throw new Error('Autentikasi gagal');
-
-          isFirebaseReady = true;
-          setCloudBadge('online', 'Tersinkron Firebase Real-Time');
-          document.getElementById('footerModeInfo').textContent = 'Terhubung ke Cloud Real-Time (Firebase Firestore)';
-
-          await ensureInitialDocs();
-          subscribeRealtime();
-          await checkDeviceLockCloud();
-          return;
-        } catch (err) {
-          console.warn('Firebase fallback to local:', err);
-        }
+        await ensureInitialDocs();
+        subscribeRealtime();
+        await checkDeviceLockCloud();
+        return;
+      } catch (err) {
+        console.error('Firebase connection error:', err);
+        isFirebaseReady = false;
+        loadLocalState();
+        setCloudBadge('local', 'Mode Lokal Pratinjau');
+        document.getElementById('footerModeInfo').textContent = 'Gagal terhubung ke Firebase — cek koneksi internet / Firestore Rules.';
+        renderAll();
       }
-
-      // Fallback Local Preview Mode
-      isFirebaseReady = false;
-      loadLocalState();
-      setCloudBadge('local', 'Mode Lokal Pratinjau');
-      document.getElementById('footerModeInfo').textContent = 'Mode Lokal Pratinjau (Konfigurasi Cloud tidak terdeteksi)';
-      renderAll();
     }
 
     function configDocRef() { return doc(db, 'artifacts', appId, 'public', 'data', 'rt_election', 'config'); }
@@ -1232,7 +1200,13 @@
           appState.verifyMode = d.verifyMode || 'device_house';
           appState.adminPin = d.adminPin || '2026';
           appState.poster = d.poster || '';
-          appState.candidates = Array.isArray(d.candidates) && d.candidates.length === 3 ? d.candidates : DEFAULT_CANDIDATES;
+          appState.candidates = Array.isArray(d.candidates) && d.candidates.length === 3
+            ? d.candidates.map((c, idx) => ({
+                ...DEFAULT_CANDIDATES[idx],
+                ...c,
+                photo: c.photo && c.photo.trim() !== '' ? c.photo : DEFAULT_CANDIDATES[idx].photo
+              }))
+            : DEFAULT_CANDIDATES;
           appState.tokens = Array.isArray(d.tokens) ? d.tokens : [];
           renderAll();
         }
@@ -1295,7 +1269,6 @@
 
     // ==================== RENDER FUNCTIONS ====================
     function renderAll() {
-      // Poster
       const posterWrap = document.getElementById('officialPosterWrapper');
       const posterImg = document.getElementById('officialPosterImg');
       if (appState.poster) {
@@ -1305,7 +1278,6 @@
         posterWrap.classList.add('hidden');
       }
 
-      // Status Pills
       const statusMap = {
         prep: { label: 'Persiapan (Belum Dibuka)', short: 'Persiapan', cls: 'bg-amber-500/20 border-amber-400/40 text-amber-300' },
         open: { label: 'Pemungutan Suara Berlangsung', short: 'Dibuka', cls: 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300' },
@@ -1340,12 +1312,19 @@
     function renderCandidates() {
       const grid = document.getElementById('candidatesGrid');
       grid.innerHTML = appState.candidates.map(c => {
-        const avatar = c.photo
-          ? `<img src="${c.photo}" alt="${c.name}" class="w-full h-full object-cover" />`
-          : `<div class="w-full h-full bg-gradient-to-br from-navy-800 to-navy-950 flex flex-col items-center justify-center text-gold-300">
-               <i data-lucide="user" class="w-16 h-16 opacity-80"></i>
-               <span class="text-[11px] text-platinum-300 mt-1">Foto Calon ${c.num}</span>
-             </div>`;
+        const photoSrc = c.photo && c.photo.trim() !== '' ? c.photo : `calon${c.num}.jpeg`;
+        const avatar = `
+          <img
+            src="${photoSrc}"
+            alt="${c.name}"
+            class="w-full h-full object-cover object-top"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div style="display:none;" class="w-full h-full bg-gradient-to-br from-navy-800 to-navy-950 flex-col items-center justify-center text-gold-300">
+            <i data-lucide="user" class="w-16 h-16 opacity-80"></i>
+            <span class="text-[11px] text-platinum-300 mt-1">Foto Calon ${c.num}</span>
+          </div>
+        `;
         return `
           <div class="bg-white rounded-3xl border border-platinum-200 overflow-hidden shadow-sm hover:shadow-luxury hover:-translate-y-1 transition-all flex flex-col">
             <div class="relative aspect-[4/3] bg-navy-900 border-b-4 border-merah-600">
@@ -1429,7 +1408,6 @@
       document.getElementById('kpiParticipation').textContent = `${partPct}%`;
       document.getElementById('kpiRemaining').textContent = remaining;
 
-      // Progress bars
       const bars = document.getElementById('liveProgressBars');
       bars.innerHTML = appState.candidates.map(c => {
         const count = appState.votes[c.id] || 0;
@@ -1447,7 +1425,6 @@
         `;
       }).join('');
 
-      // Chart.js
       const ctx = document.getElementById('resultsChart');
       if (ctx && typeof Chart !== 'undefined') {
         const labels = appState.candidates.map(c => `Calon ${c.num}`);
@@ -1479,7 +1456,6 @@
         });
       }
 
-      // Final Announcement & Winner logic
       const badge = document.getElementById('finalBadgeText');
       const title = document.getElementById('finalWinnerTitle');
       const sub = document.getElementById('finalWinnerSubtitle');
@@ -1505,7 +1481,6 @@
             badge.textContent = 'Pengumuman Resmi Ketua RT Terpilih';
             title.textContent = `${top.name}`;
             sub.textContent = `Terpilih sebagai Ketua RT Perumahan Kavling Platinum dengan perolehan ${top.count} suara sah (${pct}%).`;
-            // Soft confetti
             const colors = ['#D4AF37', '#EED484', '#FFFFFF', '#DC2626'];
             for (let i = 0; i < 28; i++) {
               const p = document.createElement('span');
@@ -1611,7 +1586,6 @@
             tx.set(regRef, receiptData);
           });
         } else {
-          // Local preview fallback
           appState.votes[candId] = (appState.votes[candId] || 0) + 1;
           appState.attendance.unshift(receiptData);
           saveLocalState();
@@ -1665,7 +1639,7 @@
           <div class="p-3.5 rounded-xl bg-white border border-platinum-200 space-y-2">
             <div class="font-bold text-navy-900">Calon ${c.num}: ${c.name}</div>
             <div>
-              <label class="text-[11px] text-platinum-500">Upload Foto Calon ${c.num}:</label>
+              <label class="text-[11px] text-platinum-500">Upload Foto Calon ${c.num} (opsional, default: calon${c.num}.jpeg):</label>
               <input type="file" accept="image/*" onchange="window.handleImageUpload(event, '${c.id}')" class="text-xs w-full mt-0.5" />
             </div>
             <textarea id="editVisi_${c.id}" rows="2" class="w-full px-3 py-2 rounded-lg border border-platinum-300 text-xs" placeholder="Visi">${c.visi}</textarea>
@@ -1817,9 +1791,7 @@
       document.getElementById('modalCandMisi').textContent = c.misi;
       document.getElementById('candidateModal').classList.remove('hidden');
     };
-    window.openAdminModal = () => {
-      document.getElementById('adminModal').classList.remove('hidden');
-    };
+    window.openAdminModal = () => document.getElementById('adminModal').classList.remove('hidden');
     window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
     window.navigateToSection = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
     window.closeMobileMenu = () => document.getElementById('mobileMenu').classList.add('hidden');
@@ -1869,7 +1841,6 @@
       document.getElementById('lightboxModal').classList.remove('hidden');
     };
 
-    // Mobile Menu & Navbar Scroll
     document.getElementById('mobileMenuBtn').addEventListener('click', () => {
       document.getElementById('mobileMenu').classList.toggle('hidden');
     });
@@ -1898,7 +1869,6 @@
       entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
     }, { threshold: 0.1 });
 
-    // Start App
     renderGallery();
     updateCountdown();
     setInterval(updateCountdown, 1000);
