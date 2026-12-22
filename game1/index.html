@@ -121,7 +121,7 @@
       <h1 id="overlayTitle">GARUDA ADVENTURE</h1>
       <p id="overlayDesc">
         Sundul bata sampai <b>pecah</b> & cari <b>pipa ↓</b> untuk masuk Ruang Rahasia!<br>
-        Kontrol: <b>Panah / A-D</b> Jalan • <b>Bawah / S</b> Masuk Pipa • <b>Spasi / W</b> Lompat • <b>F / Shift</b> Tembak Api
+        Kontrol: <b>Panah / A-D</b> Jalan • <b>Atas / W</b> Lompat • <b>Bawah / S</b> Masuk Pipa • <b>Spasi</b> Tembak Api
       </p>
       <button class="btn" id="startBtn">MULAI LEVEL 1-1</button>
     </div>
@@ -270,6 +270,27 @@
           g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.1 + 0.25);
           o.start(now + i * 0.1); o.stop(now + i * 0.1 + 0.25);
         });
+      } else if (type === 'die') {
+        // Efek nada turun-naik-turun klasik saat karakter kalah
+        const notes = [
+          { f: 493, t: 0.00, d: 0.09 },
+          { f: 659, t: 0.09, d: 0.09 },
+          { f: 587, t: 0.22, d: 0.12 },
+          { f: 493, t: 0.34, d: 0.12 },
+          { f: 392, t: 0.46, d: 0.16 },
+          { f: 261, t: 0.62, d: 0.35 }
+        ];
+        notes.forEach((n) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.connect(g); g.connect(audioCtx.destination);
+          o.type = 'square';
+          o.frequency.setValueAtTime(n.f, now + n.t);
+          g.gain.setValueAtTime(0.11, now + n.t);
+          g.gain.exponentialRampToValueAtTime(0.01, now + n.t + n.d);
+          o.start(now + n.t);
+          o.stop(now + n.t + n.d);
+        });
       }
     } catch (e) {}
   }
@@ -280,12 +301,13 @@
   const OVERWORLD_WIDTH = 6400;
   const BONUS_WIDTH = 880;
 
-  let gameState = 'menu'; // menu | playing | flagpole | walkToTemple | win | gameover
+  let gameState = 'menu'; // menu | playing | flagpole | walkToTemple | dying | win | gameover
   let currentZone = 'overworld'; // overworld | bonus
   let score = 0, coins = 0, lives = 3;
   let cameraX = 0, animTime = 0;
   let keys = { left: false, right: false, jump: false, down: false, fire: false };
   let fireCooldown = 0;
+  let deathTimer = 0;
   let flagY = 0;
   let playerHiddenInTemple = false;
 
@@ -334,7 +356,7 @@
       { x: 3340, y: GROUND_Y - 90, w: 68, h: 90, type: 'pipe' },
       { x: 3560, y: GROUND_Y - 64, w: 68, h: 64, type: 'pipe' },
 
-      // Area 4 (Tambahan biar lebih jauh & seru)
+      // Area 4
       { x: 4040, y: 300, w: 44, h: 44, type: 'qblock', used: false, item: 'coin', hits: 3 },
       { x: 4084, y: 300, w: 44, h: 44, type: 'brick' },
       { x: 4128, y: 300, w: 44, h: 44, type: 'qblock', used: false, item: 'mushroom', hits: 1 },
@@ -515,6 +537,30 @@
 
   function update() {
     animTime += 0.09;
+
+    // Animasi saat karakter mati: loncat ke atas lalu jatuh masuk ke tanah
+    if (gameState === 'dying') {
+      deathTimer++;
+      if (deathTimer > 10) {
+        player.vy += 0.65;
+        player.y += player.vy;
+      }
+      if (deathTimer > 85) {
+        lives--;
+        updateHUD();
+        if (lives <= 0) {
+          gameState = 'gameover';
+          overlayTitle.textContent = '😢 GAME OVER';
+          overlayDesc.textContent = `Skor: ${score} | Koin: ${coins}. Ayo coba lagi!`;
+          startBtn.textContent = 'ULANGI LEVEL 1';
+          overlay.classList.remove('hidden');
+        } else {
+          resetLevel(false, true);
+          gameState = 'playing';
+        }
+      }
+      return;
+    }
 
     // Update efek ledakan kecil selalu berjalan
     for (let i = explosions.length - 1; i >= 0; i--) {
@@ -766,18 +812,12 @@
   }
 
   function loseLife() {
-    lives--;
-    playSound('hurt');
-    updateHUD();
-    if (lives <= 0) {
-      gameState = 'gameover';
-      overlayTitle.textContent = '😢 GAME OVER';
-      overlayDesc.textContent = `Skor: ${score} | Koin: ${coins}. Ayo coba lagi!`;
-      startBtn.textContent = 'ULANGI LEVEL 1';
-      overlay.classList.remove('hidden');
-    } else {
-      resetLevel(false, true); // isRespawn = true -> berkedip di start
-    }
+    if (gameState === 'dying') return;
+    gameState = 'dying';
+    deathTimer = 0;
+    player.vx = 0;
+    player.vy = -12.5;
+    playSound('die');
   }
 
   // --- Rendering ---
@@ -855,9 +895,8 @@
         const px = offset + p.x;
         const midX = px + p.w * 0.5;
         const topY = GROUND_Y - p.h;
-        const bezelW = p.w * 0.11; // Lebar lengkungan puncak gunung
+        const bezelW = p.w * 0.11;
 
-        // Sisi terang (kiri)
         ctx.fillStyle = '#64748b';
         ctx.beginPath();
         ctx.moveTo(px, GROUND_Y);
@@ -867,7 +906,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Sisi bayangan (kanan)
         ctx.fillStyle = '#475569';
         ctx.beginPath();
         ctx.moveTo(midX, topY + 4);
@@ -877,7 +915,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Aksen kabut tipis di puncak gunung tinggi
         if (p.h > 215) {
           ctx.fillStyle = 'rgba(226, 232, 240, 0.32)';
           ctx.beginPath();
@@ -962,7 +999,6 @@
     ctx.translate(x, baseY);
     ctx.scale(scale, scale);
 
-    // Dasar semak rata menempel tepat di y = 0 (permukaan rumput)
     ctx.fillStyle = '#166534';
     ctx.beginPath();
     ctx.arc(-22, 0, 18, Math.PI, 0);
@@ -976,59 +1012,6 @@
     ctx.arc(-16, 0, 13, Math.PI, 0);
     ctx.arc(2, 0, 18, Math.PI, 0);
     ctx.arc(18, 0, 12, Math.PI, 0);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  function drawTree(x, baseY, scale) {
-    ctx.save();
-    ctx.translate(x, baseY);
-    ctx.scale(scale, scale);
-
-    // Batang pohon
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(-10, -78, 20, 78);
-    ctx.fillStyle = '#92400e';
-    ctx.fillRect(-10, -78, 7, 78);
-
-    // Dedaunan rindang berlapis
-    ctx.fillStyle = '#15803d';
-    ctx.beginPath();
-    ctx.arc(0, -96, 36, 0, Math.PI * 2);
-    ctx.arc(-28, -80, 26, 0, Math.PI * 2);
-    ctx.arc(28, -80, 26, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#22c55e';
-    ctx.beginPath();
-    ctx.arc(-6, -104, 24, 0, Math.PI * 2);
-    ctx.arc(-24, -86, 17, 0, Math.PI * 2);
-    ctx.arc(20, -88, 18, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  function drawBush(x, baseY, scale) {
-    ctx.save();
-    ctx.translate(x, baseY);
-    ctx.scale(scale, scale);
-
-    ctx.fillStyle = '#166534';
-    ctx.beginPath();
-    ctx.arc(-22, -10, 18, Math.PI, 0);
-    ctx.arc(0, -16, 24, Math.PI, 0);
-    ctx.arc(22, -10, 18, Math.PI, 0);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#22c55e';
-    ctx.beginPath();
-    ctx.arc(-16, -12, 13, Math.PI, 0);
-    ctx.arc(2, -18, 17, Math.PI, 0);
-    ctx.arc(18, -12, 12, Math.PI, 0);
     ctx.closePath();
     ctx.fill();
 
@@ -1098,7 +1081,6 @@
     if (x + temple.w < -40 || x > canvas.width + 40) return;
 
     const by = GROUND_Y;
-    // Undakan Candi Borobudur
     const tiers = [
       { w: 280, h: 42 },
       { w: 224, h: 40 },
@@ -1118,7 +1100,6 @@
       ctx.strokeRect(tx, curY, t.w, t.h);
     }
 
-    // Stupa Utama di Puncak
     const centerX = x + temple.w / 2;
     ctx.fillStyle = '#475569';
     ctx.beginPath();
@@ -1126,7 +1107,6 @@
     ctx.fill();
     ctx.fillRect(centerX - 4, curY - 46, 8, 20);
 
-    // Pintu Gerbang Candi tempat karakter masuk
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
     ctx.arc(centerX, by - 46, 22, Math.PI, 0);
@@ -1156,12 +1136,10 @@
       const alpha = ex.life / ex.maxLife;
       ctx.save();
       ctx.globalAlpha = alpha;
-      // Kilatan inti ledakan
       ctx.fillStyle = '#fde047';
       ctx.beginPath();
       ctx.arc(ex.x - cameraX, ex.y, 18 * (1 - alpha * 0.4), 0, Math.PI * 2);
       ctx.fill();
-      // Percikan partikel
       for (const p of ex.particles) {
         ctx.fillStyle = p.color;
         ctx.beginPath();
@@ -1207,7 +1185,6 @@
     ctx.beginPath();
     ctx.arc(x + 5, goal.y, 10, 0, Math.PI * 2);
     ctx.fill();
-    // Bendera Merah Putih ikut turun saat merosot
     ctx.fillStyle = '#ef4444';
     ctx.fillRect(x + 10, flagY, 68, 22);
     ctx.fillStyle = '#ffffff';
@@ -1335,7 +1312,7 @@
 
   function drawPlayer() {
     if (playerHiddenInTemple) return;
-    if (player.invuln > 0 && Math.floor(player.invuln / 5) % 2 === 0) return;
+    if (gameState !== 'dying' && player.invuln > 0 && Math.floor(player.invuln / 5) % 2 === 0) return;
 
     const x = player.x - cameraX + player.w / 2;
     const y = player.y + player.h;
@@ -1357,6 +1334,7 @@
 
     ctx.save();
     ctx.translate(x, y + offsetY);
+    if (gameState === 'dying') ctx.rotate(deathTimer * 0.15);
     ctx.scale(player.facing * stretchX, stretchY);
 
     if (frame && frame.complete && frame.naturalWidth > 0) {
@@ -1400,24 +1378,28 @@
     requestAnimationFrame(loop);
   }
 
-  // Kontrol Keyboard
+  // Kontrol Keyboard (Spasi = Tembak, Panah Atas / W = Lompat)
   window.addEventListener('keydown', (e) => {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
     if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = true;
-    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-      keys.jump = true; e.preventDefault();
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+      keys.jump = true;
+      e.preventDefault();
     }
-    if (e.code === 'KeyF' || e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'ControlLeft') {
+    if (e.code === 'Space' || e.code === 'KeyF' || e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'ControlLeft') {
       keys.fire = true;
+      e.preventDefault();
     }
   });
   window.addEventListener('keyup', (e) => {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
     if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = false;
-    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.jump = false;
-    if (e.code === 'KeyF' || e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'ControlLeft') keys.fire = false;
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.jump = false;
+    if (e.code === 'Space' || e.code === 'KeyF' || e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'ControlLeft') {
+      keys.fire = false;
+    }
   });
 
   function bindTouch(id, key) {
