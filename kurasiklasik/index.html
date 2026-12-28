@@ -127,8 +127,19 @@
       <button onclick="closeDetail()" class="absolute top-3 right-3 z-10 p-1.5 bg-white/80 rounded-full hover:bg-white text-[#2c241e]">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
-      <div class="bg-[#e8e0d5] flex items-center justify-center">
-        <img id="modal-img" src="" alt="" class="w-full h-72 md:h-full object-cover">
+      <div class="relative bg-[#e8e0d5] flex items-center justify-center overflow-hidden group">
+        <img id="modal-img" src="" alt="" class="w-full h-72 md:h-full object-cover transition-opacity duration-300">
+        
+        <!-- Tombol Slide Kiri & Kanan (Otomatis muncul jika gambar > 1) -->
+        <button id="modal-prev" onclick="slideModalImage(-1)" class="hidden absolute left-2 top-1/2 -translate-y-1/2 p-1.5 bg-black/50 hover:bg-black/80 text-white rounded-full transition">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <button id="modal-next" onclick="slideModalImage(1)" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1.5 bg-black/50 hover:bg-black/80 text-white rounded-full transition">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Indikator Titik / Angka di Bawah Gambar -->
+        <div id="modal-dots" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 bg-black/40 px-2.5 py-1 rounded-full"></div>
       </div>
       <div class="p-6 md:p-8 flex flex-col justify-between">
         <div>
@@ -190,42 +201,10 @@
       folderProduk: "./produk"
     };
 
-    // Data Fallback (tampil otomatis jika file dibuka offline tanpa server/GitHub)
-    const FALLBACK_PRODUCTS = [
-      {
-        id: "kamera-leica",
-        nama: "Kamera Leica M3 Vintage",
-        kategori: "Kamera & Optik",
-        harga: 24500000,
-        tahun: "1954",
-        kondisi: "Sangat Baik (90%) - Berfungsi Normal",
-        deskripsi: "Kamera rangefinder klasik buatan Jerman dengan bodi krom mulus dan lensa bersih. Lengkap dengan case kulit asli era 1950-an.",
-        gambar: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: "jam-saku-1920",
-        nama: "Jam Saku Mekanik Kuningan",
-        kategori: "Arloji Antik",
-        harga: 3850000,
-        tahun: "1920-an",
-        kondisi: "Terawat (85%) - Putaran Manual Lancar",
-        deskripsi: "Jam saku mekanik klasik berlapis kuningan patina alami dengan ukiran floral halus pada tutup depan.",
-        gambar: "https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: "gramofon-kayu",
-        nama: "Mesin Ketik & Dekorasi Klasik",
-        kategori: "Koleksi Meja",
-        harga: 2150000,
-        tahun: "1960",
-        kondisi: "Kolektor (88%) - Tutup Lengkap",
-        deskripsi: "Mesin ketik mekanik klasik bernuansa vintage, cocok sebagai koleksi pribadi maupun elemen interior kafe dan ruang kerja.",
-        gambar: "https://images.unsplash.com/photo-1522881451255-f59ad836fdfb?auto=format&fit=crop&w=800&q=80"
-      }
-    ];
-
     let allProducts = [];
     let cart = JSON.parse(localStorage.getItem('antik_cart') || '[]');
+    let currentModalImages = [];
+    let currentModalIndex = 0;
 
     const formatRupiah = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
@@ -247,34 +226,55 @@
       return data;
     }
 
-    // Muat produk dari folder ./produk/katalog.json & info.txt
+    // Cek apakah file gambar benar-benar ada di server/GitHub Pages
+    async function cekGambarAda(url) {
+      try {
+        const res = await fetch(url, { method: "HEAD", cache: "no-store" });
+        return res.ok;
+      } catch {
+        return false;
+      }
+    }
+
+    // Muat produk dari folder ./produk/katalog.json, info.txt, dan deteksi foto.jpg / foto2.jpg / foto3.jpg
     async function loadProducts() {
-	  const statusMsg = document.getElementById("status-msg");
-	  try {
-		const v = Date.now(); // Timestamp unik agar tidak di-cache browser
-		const res = await fetch(`${CONFIG.folderProduk}/katalog.json?v=${v}`, { cache: "no-store" });
-		if (!res.ok) throw new Error("katalog.json tidak ditemukan");
-		const folderList = await res.json();
+      const statusMsg = document.getElementById("status-msg");
+      try {
+        const v = Date.now(); // Timestamp unik agar tidak di-cache browser
+        const res = await fetch(`${CONFIG.folderProduk}/katalog.json?v=${v}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("katalog.json tidak ditemukan");
+        const folderList = await res.json();
 
-		const fetched = await Promise.all(folderList.map(async (folder) => {
-		  const txtRes = await fetch(`${CONFIG.folderProduk}/${folder}/info.txt?v=${v}`, { cache: "no-store" });
-		  if (!txtRes.ok) return null;
-		  const txt = await txtRes.text();
-		  return parseTxtProduct(folder, txt, `${CONFIG.folderProduk}/${folder}/foto.jpg?v=${v}`);
-		}));
+        const fetched = await Promise.all(folderList.map(async (folder) => {
+          const txtRes = await fetch(`${CONFIG.folderProduk}/${folder}/info.txt?v=${v}`, { cache: "no-store" });
+          if (!txtRes.ok) return null;
+          const txt = await txtRes.text();
 
-		allProducts = fetched.filter(Boolean);
-		if (allProducts.length === 0) throw new Error("Tidak ada produk valid");
-		statusMsg.classList.add("hidden");
-	  } catch (err) {
-		console.error("Gagal memuat katalog:", err);
-		allProducts = [];
-		statusMsg.innerHTML = `<div class="text-red-600 text-xs py-6">Gagal memuat data: ${err.message}</div>`;
-	  }
-	  renderCategories();
-	  renderProducts(allProducts);
-	  updateCartUI();
-	}
+          // Deteksi otomatis foto utama dan foto tambahan (bisa tambah foto4.jpg, foto5.jpg jika perlu)
+          const kandidat = ["foto.jpg", "foto2.jpg", "foto3.jpg"];
+          const gambarList = [];
+          for (const file of kandidat) {
+            const url = `${CONFIG.folderProduk}/${folder}/${file}?v=${v}`;
+            if (await cekGambarAda(url)) gambarList.push(url);
+          }
+
+          const prod = parseTxtProduct(folder, txt, gambarList[0] || `${CONFIG.folderProduk}/${folder}/foto.jpg?v=${v}`);
+          prod.gambarList = gambarList;
+          return prod;
+        }));
+
+        allProducts = fetched.filter(Boolean);
+        if (allProducts.length === 0) throw new Error("Tidak ada produk valid");
+        statusMsg.classList.add("hidden");
+      } catch (err) {
+        console.error("Gagal memuat katalog:", err);
+        allProducts = [];
+        statusMsg.innerHTML = `<div class="text-red-600 text-xs py-6">Gagal memuat data: ${err.message}</div>`;
+      }
+      renderCategories();
+      renderProducts(allProducts);
+      updateCartUI();
+    }
 
     function renderCategories() {
       const container = document.getElementById("category-filters");
@@ -329,7 +329,10 @@
     function openDetail(id) {
       const p = allProducts.find(x => x.id === id);
       if (!p) return;
-      document.getElementById("modal-img").src = p.gambar;
+
+      currentModalImages = (p.gambarList && p.gambarList.length > 0) ? p.gambarList : [p.gambar];
+      currentModalIndex = 0;
+
       document.getElementById("modal-cat").textContent = p.kategori;
       document.getElementById("modal-name").textContent = p.nama;
       document.getElementById("modal-price").textContent = formatRupiah(p.harga);
@@ -337,7 +340,43 @@
       document.getElementById("modal-condition").textContent = p.kondisi;
       document.getElementById("modal-desc").textContent = p.deskripsi;
       document.getElementById("modal-add-btn").onclick = () => { addToCart(p.id); closeDetail(); toggleCart(); };
+
+      updateModalSlider();
       document.getElementById("detail-modal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function slideModalImage(step) {
+      if (currentModalImages.length <= 1) return;
+      currentModalIndex = (currentModalIndex + step + currentModalImages.length) % currentModalImages.length;
+      updateModalSlider();
+    }
+
+    function goToModalImage(index) {
+      currentModalIndex = index;
+      updateModalSlider();
+    }
+
+    function updateModalSlider() {
+      const imgEl = document.getElementById("modal-img");
+      const prevBtn = document.getElementById("modal-prev");
+      const nextBtn = document.getElementById("modal-next");
+      const dotsEl = document.getElementById("modal-dots");
+
+      imgEl.src = currentModalImages[currentModalIndex];
+
+      if (currentModalImages.length > 1) {
+        prevBtn.classList.remove("hidden");
+        nextBtn.classList.remove("hidden");
+        dotsEl.classList.remove("hidden");
+        dotsEl.innerHTML = currentModalImages.map((_, i) => `
+          <button onclick="goToModalImage(${i})" class="w-2 h-2 rounded-full transition ${i === currentModalIndex ? 'bg-[#d4b06a] scale-125' : 'bg-white/60 hover:bg-white'}"></button>
+        `).join("");
+      } else {
+        prevBtn.classList.add("hidden");
+        nextBtn.classList.add("hidden");
+        dotsEl.classList.add("hidden");
+      }
     }
 
     function closeDetail() {
