@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kurasi Klasik — Galeri Barang Antik & Vintage</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #faf7f2;
+      color: #2c241e;
+    }
+    .font-serif-vintage {
+      font-family: 'Cormorant Garamond', serif;
+    }
+    .gold-border {
+      border-color: #c5a059;
+    }
+    .gold-text {
+      color: #9e7b36;
+    }
+    .vintage-card {
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .vintage-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(44, 36, 30, 0.1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-[#faf7f2]/90 backdrop-blur-md border-b border-[#e5ddd0]">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <a href="#" class="flex flex-col">
+        <span class="font-serif-vintage text-2xl md:text-3xl font-bold tracking-wide text-[#2c241e]">KURASI KLASIK</span>
+        <span class="text-[10px] tracking-[0.25em] uppercase text-[#9e7b36]">Antiques & Rare Collectibles</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-[#5c4e43]">
+        <a href="#katalog" class="hover:text-[#9e7b36] transition">Koleksi</a>
+        <a href="#tentang" class="hover:text-[#9e7b36] transition">Tentang Kami</a>
+        <button onclick="hubungiCS()" class="hover:text-[#9e7b36] transition">Kontak CS</button>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button onclick="hubungiCS()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 text-xs font-medium border border-[#c5a059] text-[#7a5d22] rounded-full hover:bg-[#c5a059] hover:text-white transition">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> Tanya CS
+        </button>
+        <button onclick="toggleCart()" class="relative inline-flex items-center gap-2 px-4 py-2 bg-[#2c241e] text-[#faf7f2] text-xs font-medium rounded-full hover:bg-[#4a3c32] transition">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span>Keranjang</span>
+          <span id="cart-count" class="bg-[#c5a059] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative py-20 md:py-28 px-6 border-b border-[#e5ddd0] bg-[#f3ede2]">
+    <div class="max-w-4xl mx-auto text-center">
+      <p class="text-xs uppercase tracking-[0.3em] text-[#9e7b36] font-semibold mb-4">Est. Koleksi Terkurasi</p>
+      <h1 class="font-serif-vintage text-4xl md:text-6xl font-bold leading-tight text-[#2c241e] mb-6">
+        Menghidupkan Kembali Nilai &amp; Cerita Masa Lalu
+      </h1>
+      <p class="text-sm md:text-base text-[#5c4e43] max-w-2xl mx-auto mb-8 leading-relaxed">
+        Setiap barang antik memiliki sejarah unik. Kami menghadirkan koleksi vintage otentik yang telah melalui kurasi ketat untuk kolektor dan pecinta estetika klasik.
+      </p>
+      <a href="#katalog" class="inline-flex items-center gap-2 px-8 py-3.5 bg-[#2c241e] text-[#faf7f2] text-xs uppercase tracking-widest font-semibold rounded-sm hover:bg-[#9e7b36] transition">
+        Jelajahi Koleksi <i data-lucide="arrow-down" class="w-4 h-4"></i>
+      </a>
+    </div>
+  </section>
+
+  <!-- Katalog Produk -->
+  <main id="katalog" class="max-w-7xl mx-auto px-6 py-16 flex-grow w-full">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4 border-b border-[#e5ddd0] pb-6">
+      <div>
+        <h2 class="font-serif-vintage text-3xl md:text-4xl font-bold text-[#2c241e]">Koleksi Tersedia</h2>
+        <p class="text-xs text-[#6e5f53] mt-1">Dimuat otomatis dari folder produk &amp; file keterangan <code>.txt</code></p>
+      </div>
+      <!-- Filter Kategori -->
+      <div id="category-filters" class="flex flex-wrap gap-2">
+        <button onclick="filterKategori('Semua', this)" class="cat-btn px-4 py-1.5 text-xs rounded-full bg-[#2c241e] text-white transition">Semua</button>
+      </div>
+    </div>
+
+    <!-- Status Loading / Info -->
+    <div id="status-msg" class="text-center text-sm text-[#7a6b5e] py-12">
+      Memuat koleksi antik...
+    </div>
+
+    <!-- Grid Produk -->
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+  </main>
+
+  <!-- Tentang Kami -->
+  <section id="tentang" class="bg-[#2c241e] text-[#e8dfd1] py-16 px-6">
+    <div class="max-w-5xl mx-auto grid md:grid-cols-3 gap-8 text-center md:text-left">
+      <div>
+        <h3 class="font-serif-vintage text-2xl text-[#d4b06a] mb-2">Otentisitas Terjamin</h3>
+        <p class="text-xs text-[#bfb3a3] leading-relaxed">Setiap item diperiksa detail material, tahun pembuatan, dan riwayat asalnya sebelum ditawarkan.</p>
+      </div>
+      <div>
+        <h3 class="font-serif-vintage text-2xl text-[#d4b06a] mb-2">Pengemasan Ekstra Aman</h3>
+        <p class="text-xs text-[#bfb3a3] leading-relaxed">Standar packing kayu dan pelindung berlapis khusus barang pecah belah serta koleksi bernilai tinggi.</p>
+      </div>
+      <div>
+        <h3 class="font-serif-vintage text-2xl text-[#d4b06a] mb-2">Layanan Personal</h3>
+        <p class="text-xs text-[#bfb3a3] leading-relaxed">Konsultasi langsung dengan kurator kami via WhatsApp atau Email untuk video kondisi barang terbaru.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-[#1e1814] text-[#9e9081] py-6 px-6 text-center text-xs">
+    &copy; 2026 Kurasi Klasik — Antiques &amp; Rare Collectibles.
+  </footer>
+
+  <!-- Modal Detail Produk -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#faf7f2] max-w-3xl w-full rounded-md overflow-hidden shadow-2xl grid md:grid-cols-2 relative border border-[#d6c9b8]">
+      <button onclick="closeDetail()" class="absolute top-3 right-3 z-10 p-1.5 bg-white/80 rounded-full hover:bg-white text-[#2c241e]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div class="bg-[#e8e0d5] flex items-center justify-center">
+        <img id="modal-img" src="" alt="" class="w-full h-72 md:h-full object-cover">
+      </div>
+      <div class="p-6 md:p-8 flex flex-col justify-between">
+        <div>
+          <span id="modal-cat" class="text-[10px] uppercase tracking-[0.2em] text-[#9e7b36] font-semibold"></span>
+          <h3 id="modal-name" class="font-serif-vintage text-3xl font-bold text-[#2c241e] mt-1 mb-2"></h3>
+          <p id="modal-price" class="text-lg font-semibold text-[#7a5d22] mb-4"></p>
+          <div class="text-xs text-[#5c4e43] space-y-1.5 border-y border-[#e5ddd0] py-3 mb-4">
+            <p><strong class="text-[#2c241e]">Tahun / Era:</strong> <span id="modal-year"></span></p>
+            <p><strong class="text-[#2c241e]">Kondisi:</strong> <span id="modal-condition"></span></p>
+          </div>
+          <p id="modal-desc" class="text-xs text-[#4a3f36] leading-relaxed mb-6"></p>
+        </div>
+        <button id="modal-add-btn" class="w-full py-3 bg-[#2c241e] text-[#faf7f2] text-xs uppercase tracking-widest font-semibold hover:bg-[#9e7b36] transition flex items-center justify-center gap-2">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i> Tambah ke Keranjang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer Keranjang Belanja -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleCart()" class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
+    <aside class="absolute right-0 top-0 h-full w-full max-w-md bg-[#faf7f2] shadow-2xl flex flex-col border-l border-[#d6c9b8]">
+      <div class="p-6 border-b border-[#e5ddd0] flex justify-between items-center">
+        <h3 class="font-serif-vintage text-2xl font-bold text-[#2c241e]">Keranjang Belanja</h3>
+        <button onclick="toggleCart()" class="p-1 text-[#5c4e43] hover:text-[#2c241e]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div id="cart-items" class="flex-grow overflow-y-auto p-6 space-y-4">
+        <p class="text-xs text-[#7a6b5e] text-center py-8">Keranjang Anda masih kosong.</p>
+      </div>
+
+      <div class="p-6 border-t border-[#e5ddd0] bg-[#f3ede2] space-y-3">
+        <div class="flex justify-between items-center text-sm font-semibold">
+          <span>Total Estimasi</span>
+          <span id="cart-total" class="text-[#7a5d22] text-base">Rp 0</span>
+        </div>
+        <input type="text" id="buyer-name" placeholder="Nama Lengkap Anda" class="w-full px-3 py-2 text-xs border border-[#d6c9b8] bg-white rounded-sm focus:outline-none focus:border-[#9e7b36]">
+        <input type="text" id="buyer-city" placeholder="Kota / Alamat Pengiriman" class="w-full px-3 py-2 text-xs border border-[#d6c9b8] bg-white rounded-sm focus:outline-none focus:border-[#9e7b36]">
+        
+        <button onclick="checkoutWA()" class="w-full py-3 bg-[#1f6f4a] text-white text-xs font-semibold uppercase tracking-wider rounded-sm hover:bg-[#18573a] transition flex items-center justify-center gap-2">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> Checkout via WhatsApp
+        </button>
+        <button onclick="checkoutEmail()" class="w-full py-2.5 border border-[#2c241e] text-[#2c241e] text-xs font-semibold uppercase tracking-wider rounded-sm hover:bg-[#2c241e] hover:text-white transition flex items-center justify-center gap-2">
+          <i data-lucide="mail" class="w-4 h-4"></i> Checkout via Email
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // ====================================================
+    // KONFIGURASI TOKO (GANTI DENGAN NOMOR & EMAIL ANDA)
+    // ====================================================
+    const CONFIG = {
+      namaToko: "Kurasi Klasik",
+      whatsapp: "6281234567890", // Format 628xxx (tanpa tanda + atau spasi)
+      emailCS: "cs@kurasiklasik.com",
+      folderProduk: "./produk"
+    };
+
+    // Data Fallback (tampil otomatis jika file dibuka offline tanpa server/GitHub)
+    const FALLBACK_PRODUCTS = [
+      {
+        id: "kamera-leica",
+        nama: "Kamera Leica M3 Vintage",
+        kategori: "Kamera & Optik",
+        harga: 24500000,
+        tahun: "1954",
+        kondisi: "Sangat Baik (90%) - Berfungsi Normal",
+        deskripsi: "Kamera rangefinder klasik buatan Jerman dengan bodi krom mulus dan lensa bersih. Lengkap dengan case kulit asli era 1950-an.",
+        gambar: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: "jam-saku-1920",
+        nama: "Jam Saku Mekanik Kuningan",
+        kategori: "Arloji Antik",
+        harga: 3850000,
+        tahun: "1920-an",
+        kondisi: "Terawat (85%) - Putaran Manual Lancar",
+        deskripsi: "Jam saku mekanik klasik berlapis kuningan patina alami dengan ukiran floral halus pada tutup depan.",
+        gambar: "https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: "gramofon-kayu",
+        nama: "Mesin Ketik & Dekorasi Klasik",
+        kategori: "Koleksi Meja",
+        harga: 2150000,
+        tahun: "1960",
+        kondisi: "Kolektor (88%) - Tutup Lengkap",
+        deskripsi: "Mesin ketik mekanik klasik bernuansa vintage, cocok sebagai koleksi pribadi maupun elemen interior kafe dan ruang kerja.",
+        gambar: "https://images.unsplash.com/photo-1522881451255-f59ad836fdfb?auto=format&fit=crop&w=800&q=80"
+      }
+    ];
+
+    let allProducts = [];
+    let cart = JSON.parse(localStorage.getItem('antik_cart') || '[]');
+
+    const formatRupiah = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+
+    // Fungsi membaca format file .txt (KEY: VALUE)
+    function parseTxtProduct(id, text, imgUrl) {
+      const data = { id, gambar: imgUrl, nama: id, kategori: "Lainnya", harga: 0, tahun: "-", kondisi: "-", deskripsi: "" };
+      text.split(/\r?\n/).forEach(line => {
+        const idx = line.indexOf(":");
+        if (idx === -1) return;
+        const key = line.slice(0, idx).trim().toUpperCase();
+        const val = line.slice(idx + 1).trim();
+        if (key === "NAMA") data.nama = val;
+        if (key === "KATEGORI") data.kategori = val;
+        if (key === "HARGA") data.harga = parseInt(val.replace(/[^\d]/g, ""), 10) || 0;
+        if (key === "TAHUN") data.tahun = val;
+        if (key === "KONDISI") data.kondisi = val;
+        if (key === "DESKRIPSI") data.deskripsi = val;
+      });
+      return data;
+    }
+
+    // Muat produk dari folder ./produk/katalog.json & info.txt
+    async function loadProducts() {
+      const statusMsg = document.getElementById("status-msg");
+      try {
+        const res = await fetch(`${CONFIG.folderProduk}/katalog.json`);
+        if (!res.ok) throw new Error("katalog.json tidak ditemukan");
+        const folderList = await res.json();
+
+        const fetched = await Promise.all(folderList.map(async (folder) => {
+          const txtRes = await fetch(`${CONFIG.folderProduk}/${folder}/info.txt`);
+          if (!txtRes.ok) return null;
+          const txt = await txtRes.text();
+          return parseTxtProduct(folder, txt, `${CONFIG.folderProduk}/${folder}/foto.jpg`);
+        }));
+
+        allProducts = fetched.filter(Boolean);
+        if (allProducts.length === 0) throw new Error("Tidak ada produk valid");
+        statusMsg.classList.add("hidden");
+      } catch (err) {
+        console.error("Gagal memuat katalog:", err);
+        allProducts = [];
+        statusMsg.innerHTML = `
+          <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-sm text-xs max-w-lg mx-auto">
+            <b>Gagal memuat data dari folder <code>produk/</code></b><br>
+            Pastikan web dibuka melalui <b>GitHub Pages</b> atau server lokal (<code>localhost</code>), bukan klik 2x file HTML.<br>
+            <span class="opacity-75">Detail: ${err.message}</span>
+          </div>`;
+      }
+      renderCategories();
+      renderProducts(allProducts);
+      updateCartUI();
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("category-filters");
+      const cats = ["Semua", ...new Set(allProducts.map(p => p.kategori))];
+      container.innerHTML = cats.map((c, i) => `
+        <button onclick="filterKategori('${c}', this)" class="cat-btn px-4 py-1.5 text-xs rounded-full border border-[#d6c9b8] transition ${i === 0 ? 'bg-[#2c241e] text-white' : 'bg-transparent text-[#5c4e43] hover:border-[#2c241e]'}">
+          ${c}
+        </button>
+      `).join("");
+    }
+
+    function filterKategori(cat, btn) {
+      document.querySelectorAll(".cat-btn").forEach(b => {
+        b.classList.remove("bg-[#2c241e]", "text-white");
+        b.classList.add("bg-transparent", "text-[#5c4e43]");
+      });
+      btn.classList.add("bg-[#2c241e]", "text-white");
+      btn.classList.remove("bg-transparent", "text-[#5c4e43]");
+
+      const filtered = cat === "Semua" ? allProducts : allProducts.filter(p => p.kategori === cat);
+      renderProducts(filtered);
+    }
+
+    function renderProducts(list) {
+      const grid = document.getElementById("product-grid");
+      grid.innerHTML = list.map(p => `
+        <article class="vintage-card bg-white border border-[#e5ddd0] rounded-sm overflow-hidden flex flex-col">
+          <div class="relative overflow-hidden h-64 bg-[#e8e0d5] cursor-pointer" onclick="openDetail('${p.id}')">
+            <img src="${p.gambar}" alt="${p.nama}" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+            <span class="absolute top-3 left-3 bg-[#faf7f2]/90 text-[#2c241e] text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1">
+              ${p.tahun}
+            </span>
+          </div>
+          <div class="p-5 flex flex-col flex-grow justify-between">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-[#9e7b36] font-semibold mb-1">${p.kategori}</p>
+              <h3 class="font-serif-vintage text-2xl font-bold text-[#2c241e] leading-snug mb-2 cursor-pointer hover:text-[#9e7b36]" onclick="openDetail('${p.id}')">${p.nama}</h3>
+              <p class="text-xs text-[#6e5f53] line-clamp-2 mb-4">${p.deskripsi}</p>
+            </div>
+            <div class="pt-4 border-t border-[#f0e9dd] flex justify-between items-center">
+              <span class="font-semibold text-sm text-[#2c241e]">${formatRupiah(p.harga)}</span>
+              <button onclick="addToCart('${p.id}')" class="px-3.5 py-2 bg-[#2c241e] text-[#faf7f2] text-[11px] font-medium rounded-sm hover:bg-[#9e7b36] transition">
+                + Keranjang
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    function openDetail(id) {
+      const p = allProducts.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("modal-img").src = p.gambar;
+      document.getElementById("modal-cat").textContent = p.kategori;
+      document.getElementById("modal-name").textContent = p.nama;
+      document.getElementById("modal-price").textContent = formatRupiah(p.harga);
+      document.getElementById("modal-year").textContent = p.tahun;
+      document.getElementById("modal-condition").textContent = p.kondisi;
+      document.getElementById("modal-desc").textContent = p.deskripsi;
+      document.getElementById("modal-add-btn").onclick = () => { addToCart(p.id); closeDetail(); toggleCart(); };
+      document.getElementById("detail-modal").classList.remove("hidden");
+    }
+
+    function closeDetail() {
+      document.getElementById("detail-modal").classList.add("hidden");
+    }
+
+    function toggleCart() {
+      document.getElementById("cart-drawer").classList.toggle("hidden");
+    }
+
+    function addToCart(id) {
+      const p = allProducts.find(x => x.id === id);
+      if (!p) return;
+      const existing = cart.find(item => item.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: p.id, nama: p.nama, harga: p.harga, gambar: p.gambar, qty: 1 });
+      }
+      saveAndRenderCart();
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(x => x.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+      saveAndRenderCart();
+    }
+
+    function saveAndRenderCart() {
+      localStorage.setItem('antik_cart', JSON.stringify(cart));
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + (i.harga * i.qty), 0);
+      document.getElementById("cart-count").textContent = count;
+      document.getElementById("cart-total").textContent = formatRupiah(total);
+
+      const container = document.getElementById("cart-items");
+      if (cart.length === 0) {
+        container.innerHTML = `<p class="text-xs text-[#7a6b5e] text-center py-8">Keranjang Anda masih kosong.</p>`;
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="flex gap-3 bg-white p-3 border border-[#e5ddd0] rounded-sm items-center">
+          <img src="${item.gambar}" class="w-16 h-16 object-cover rounded-sm bg-[#e8e0d5]">
+          <div class="flex-grow min-w-0">
+            <h4 class="font-serif-vintage font-bold text-base truncate text-[#2c241e]">${item.nama}</h4>
+            <p class="text-xs text-[#7a5d22] font-medium">${formatRupiah(item.harga)}</p>
+            <div class="flex items-center gap-2 mt-1.5">
+              <button onclick="changeQty('${item.id}', -1)" class="w-6 h-6 border border-[#d6c9b8] text-xs hover:bg-[#e5ddd0]">-</button>
+              <span class="text-xs font-semibold w-5 text-center">${item.qty}</span>
+              <button onclick="changeQty('${item.id}', 1)" class="w-6 h-6 border border-[#d6c9b8] text-xs hover:bg-[#e5ddd0]">+</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function buildOrderMessage() {
+      if (cart.length === 0) {
+        alert("Keranjang belanja masih kosong.");
+        return null;
+      }
+      const nama = document.getElementById("buyer-name").value.trim() || "-";
+      const kota = document.getElementById("buyer-city").value.trim() || "-";
+      const total = cart.reduce((s, i) => s + (i.harga * i.qty), 0);
+
+      let msg = `Halo Customer Service ${CONFIG.namaToko},\nSaya ingin memesan koleksi berikut:\n\n`;
+      cart.forEach((item, idx) => {
+        msg += `${idx + 1}. ${item.nama} (${item.qty}x) - ${formatRupiah(item.harga * item.qty)}\n`;
+      });
+      msg += `\nTotal Estimasi: ${formatRupiah(total)}`;
+      msg += `\nNama Pemesan: ${nama}`;
+      msg += `\nKota / Alamat: ${kota}`;
+      msg += `\n\nMohon info ketersediaan dan ongkos kirim. Terima kasih.`;
+      return msg;
+    }
+
+    function checkoutWA() {
+      const msg = buildOrderMessage();
+      if (!msg) return;
+      window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function checkoutEmail() {
+      const msg = buildOrderMessage();
+      if (!msg) return;
+      const subject = `Pesanan Barang Antik - ${CONFIG.namaToko}`;
+      window.location.href = `mailto:${CONFIG.emailCS}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`;
+    }
+
+    function hubungiCS() {
+      const msg = `Halo CS ${CONFIG.namaToko}, saya ingin berkonsultasi mengenai koleksi barang antik yang tersedia.`;
+      window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    lucide.createIcons();
+    loadProducts();
+  </script>
+</body>
+</html>
