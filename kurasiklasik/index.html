@@ -249,36 +249,32 @@
 
     // Muat produk dari folder ./produk/katalog.json & info.txt
     async function loadProducts() {
-      const statusMsg = document.getElementById("status-msg");
-      try {
-        const res = await fetch(`${CONFIG.folderProduk}/katalog.json`);
-        if (!res.ok) throw new Error("katalog.json tidak ditemukan");
-        const folderList = await res.json();
+	  const statusMsg = document.getElementById("status-msg");
+	  try {
+		const v = Date.now(); // Timestamp unik agar tidak di-cache browser
+		const res = await fetch(`${CONFIG.folderProduk}/katalog.json?v=${v}`, { cache: "no-store" });
+		if (!res.ok) throw new Error("katalog.json tidak ditemukan");
+		const folderList = await res.json();
 
-        const fetched = await Promise.all(folderList.map(async (folder) => {
-          const txtRes = await fetch(`${CONFIG.folderProduk}/${folder}/info.txt`);
-          if (!txtRes.ok) return null;
-          const txt = await txtRes.text();
-          return parseTxtProduct(folder, txt, `${CONFIG.folderProduk}/${folder}/foto.jpg`);
-        }));
+		const fetched = await Promise.all(folderList.map(async (folder) => {
+		  const txtRes = await fetch(`${CONFIG.folderProduk}/${folder}/info.txt?v=${v}`, { cache: "no-store" });
+		  if (!txtRes.ok) return null;
+		  const txt = await txtRes.text();
+		  return parseTxtProduct(folder, txt, `${CONFIG.folderProduk}/${folder}/foto.jpg?v=${v}`);
+		}));
 
-        allProducts = fetched.filter(Boolean);
-        if (allProducts.length === 0) throw new Error("Tidak ada produk valid");
-        statusMsg.classList.add("hidden");
-      } catch (err) {
-        console.error("Gagal memuat katalog:", err);
-        allProducts = [];
-        statusMsg.innerHTML = `
-          <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-sm text-xs max-w-lg mx-auto">
-            <b>Gagal memuat data dari folder <code>produk/</code></b><br>
-            Pastikan web dibuka melalui <b>GitHub Pages</b> atau server lokal (<code>localhost</code>), bukan klik 2x file HTML.<br>
-            <span class="opacity-75">Detail: ${err.message}</span>
-          </div>`;
-      }
-      renderCategories();
-      renderProducts(allProducts);
-      updateCartUI();
-    }
+		allProducts = fetched.filter(Boolean);
+		if (allProducts.length === 0) throw new Error("Tidak ada produk valid");
+		statusMsg.classList.add("hidden");
+	  } catch (err) {
+		console.error("Gagal memuat katalog:", err);
+		allProducts = [];
+		statusMsg.innerHTML = `<div class="text-red-600 text-xs py-6">Gagal memuat data: ${err.message}</div>`;
+	  }
+	  renderCategories();
+	  renderProducts(allProducts);
+	  updateCartUI();
+	}
 
     function renderCategories() {
       const container = document.getElementById("category-filters");
