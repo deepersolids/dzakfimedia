@@ -121,16 +121,18 @@
     &copy; 2026 Kurasi Klasik — Antiques &amp; Rare Collectibles.
   </footer>
 
-  <!-- Modal Detail Produk -->
-  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#faf7f2] max-w-3xl w-full rounded-md overflow-hidden shadow-2xl grid md:grid-cols-2 relative border border-[#d6c9b8]">
-      <button onclick="closeDetail()" class="absolute top-3 right-3 z-10 p-1.5 bg-white/80 rounded-full hover:bg-white text-[#2c241e]">
+  <!-- Modal Detail Produk (Sudah Scrollable) -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#faf7f2] max-w-3xl w-full max-h-[90vh] rounded-md overflow-hidden shadow-2xl grid md:grid-cols-2 relative border border-[#d6c9b8]">
+      <button onclick="closeDetail()" class="absolute top-3 right-3 z-20 p-1.5 bg-white/90 rounded-full hover:bg-white text-[#2c241e] shadow">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
-      <div class="relative bg-[#e8e0d5] flex items-center justify-center overflow-hidden group">
-        <img id="modal-img" src="" alt="" class="w-full h-72 md:h-full object-cover transition-opacity duration-300">
+
+      <!-- Bagian Gambar (Tetap diam/terlihat di layar desktop) -->
+      <div class="relative bg-[#e8e0d5] flex items-center justify-center overflow-hidden h-64 md:h-auto">
+        <img id="modal-img" src="" alt="" class="w-full h-full object-cover transition-opacity duration-300">
         
-        <!-- Tombol Slide Kiri & Kanan (Otomatis muncul jika gambar > 1) -->
+        <!-- Tombol Slide Kiri & Kanan -->
         <button id="modal-prev" onclick="slideModalImage(-1)" class="hidden absolute left-2 top-1/2 -translate-y-1/2 p-1.5 bg-black/50 hover:bg-black/80 text-white rounded-full transition">
           <i data-lucide="chevron-left" class="w-5 h-5"></i>
         </button>
@@ -138,10 +140,12 @@
           <i data-lucide="chevron-right" class="w-5 h-5"></i>
         </button>
 
-        <!-- Indikator Titik / Angka di Bawah Gambar -->
+        <!-- Indikator Titik -->
         <div id="modal-dots" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 bg-black/40 px-2.5 py-1 rounded-full"></div>
       </div>
-      <div class="p-6 md:p-8 flex flex-col justify-between">
+
+      <!-- Bagian Deskripsi (Bisa di-scroll jika teks panjang) -->
+      <div class="p-6 md:p-8 flex flex-col justify-between overflow-y-auto max-h-[calc(90vh-16rem)] md:max-h-[90vh]">
         <div>
           <span id="modal-cat" class="text-[10px] uppercase tracking-[0.2em] text-[#9e7b36] font-semibold"></span>
           <h3 id="modal-name" class="font-serif-vintage text-3xl font-bold text-[#2c241e] mt-1 mb-2"></h3>
@@ -150,9 +154,9 @@
             <p><strong class="text-[#2c241e]">Tahun / Era:</strong> <span id="modal-year"></span></p>
             <p><strong class="text-[#2c241e]">Kondisi:</strong> <span id="modal-condition"></span></p>
           </div>
-          <p id="modal-desc" class="text-xs text-[#4a3f36] leading-relaxed mb-6"></p>
+          <p id="modal-desc" class="text-xs text-[#4a3f36] leading-relaxed mb-6 whitespace-pre-line"></p>
         </div>
-        <button id="modal-add-btn" class="w-full py-3 bg-[#2c241e] text-[#faf7f2] text-xs uppercase tracking-widest font-semibold hover:bg-[#9e7b36] transition flex items-center justify-center gap-2">
+        <button id="modal-add-btn" class="w-full py-3 bg-[#2c241e] text-[#faf7f2] text-xs uppercase tracking-widest font-semibold hover:bg-[#9e7b36] transition flex items-center justify-center gap-2 shrink-0">
           <i data-lucide="shopping-bag" class="w-4 h-4"></i> Tambah ke Keranjang
         </button>
       </div>
