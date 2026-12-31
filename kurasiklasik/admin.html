@@ -62,6 +62,14 @@
           <label class="block font-semibold mb-1">Harga (Angka saja)</label>
           <input type="number" id="p-harga" required placeholder="contoh: 35000" class="w-full px-3 py-2 border border-[#d6c9b8] rounded-sm">
         </div>
+		<div>
+		   <label class="block font-semibold mb-1">Harga Coret / Asli (Opsional)</label>
+		   <input type="number" id="p-harga-asli" placeholder="Kosongkan jika tidak diskon" class="w-full px-3 py-2 border border-[#d6c9b8] rounded-sm">
+		 </div>
+		 <div>
+		   <label class="block font-semibold mb-1">Stok (isi 0 jika habis)</label>
+		   <input type="number" id="p-stok" value="1" min="0" required class="w-full px-3 py-2 border border-[#d6c9b8] rounded-sm">
+		 </div>
         <div>
           <label class="block font-semibold mb-1">Tahun / Era</label>
           <input type="text" id="p-tahun" required placeholder="contoh: 1999" class="w-full px-3 py-2 border border-[#d6c9b8] rounded-sm">
@@ -168,8 +176,19 @@
       const tahun = document.getElementById("p-tahun").value.trim();
       const kondisi = document.getElementById("p-kondisi").value.trim();
       const deskripsi = document.getElementById("p-deskripsi").value.trim();
+	  const hargaAsli = document.getElementById("p-harga-asli").value.trim();
+	  const stok = document.getElementById("p-stok").value.trim() || "1";
 
-      const infoTxt = `NAMA: ${nama}\nKATEGORI: ${kategori}\nHARGA: ${harga}\nTAHUN: ${tahun}\nKONDISI: ${kondisi}\nDESKRIPSI: ${deskripsi}`;
+      const infoTxt = [
+		 `NAMA: ${nama}`,
+		 `KATEGORI: ${kategori}`,
+		 `HARGA: ${harga}`,
+		 hargaAsli ? `HARGA_ASLI: ${hargaAsli}` : null,
+		 `STOK: ${stok}`,
+		 `TAHUN: ${tahun}`,
+		 `KONDISI: ${kondisi}`,
+		 `DESKRIPSI: ${deskripsi}`
+	   ].filter(Boolean).join("\n");
 
       // Ambil katalog.json saat ini lalu tambahkan folder baru jika belum ada
       let currentCatalog = [];
