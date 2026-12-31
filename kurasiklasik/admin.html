@@ -76,11 +76,20 @@
         <label class="block font-semibold mb-1">Deskripsi Barang</label>
         <textarea id="p-deskripsi" rows="3" required placeholder="Tulis deskripsi detail produk..." class="w-full px-3 py-2 border border-[#d6c9b8] rounded-sm"></textarea>
       </div>
+	  <!-- Tambahkan input foto di dalam <form id="product-form"> -->
+		<div>
+		  <label class="block font-semibold mb-1">Upload Foto Produk (bisa pilih 1–3 foto)</label>
+		  <input type="file" id="p-fotos" accept="image/*" multiple class="w-full px-3 py-2 border border-[#d6c9b8] rounded-sm bg-white">
+		  <p class="text-[10px] text-[#7a6b5e] mt-1">Otomatis disimpan sebagai <code>foto.jpg</code>, <code>foto2.jpg</code>, <code>foto3.jpg</code></p>
+		</div>
 
       <div class="pt-2 flex flex-wrap gap-3">
         <button type="submit" class="px-5 py-2.5 bg-[#2c241e] text-[#faf7f2] font-semibold uppercase tracking-wider rounded-sm hover:bg-[#9e7b36] transition">
           1. Generate &amp; Preview
         </button>
+		<button type="button" onclick="simpanLangsungKeFolder()" class="px-5 py-2.5 bg-[#1f6f4a] text-white font-semibold uppercase tracking-wider rounded-sm hover:bg-[#18573a] transition">
+		  2. Buat Folder &amp; Simpan ke PC
+		</button>
       </div>
     </form>
 
@@ -190,6 +199,58 @@
       a.click();
       URL.revokeObjectURL(url);
     }
+	
+	async function simpanLangsungKeFolder() {
+	  if (!window.showDirectoryPicker) {
+		alert("Browser Anda belum mendukung fitur ini. Gunakan Google Chrome atau Microsoft Edge.");
+		return;
+	  }
+
+	  const folderName = document.getElementById("p-folder").value.trim().replace(/\s+/g, "-");
+	  const infoTxt = document.getElementById("out-txt").value;
+	  const katalogJson = document.getElementById("out-json").value;
+	  const fotoFiles = document.getElementById("p-fotos").files;
+
+	  if (!folderName || !infoTxt) {
+		alert("Klik '1. Generate & Preview' terlebih dahulu.");
+		return;
+	  }
+
+	  try {
+		// 1. Minta user memilih folder "produk" di komputer lokal
+		const produkDir = await window.showDirectoryPicker({ mode: "readwrite" });
+
+		// 2. Buat subfolder produk baru (otomatis jika belum ada)
+		const subDir = await produkDir.getDirectoryHandle(folderName, { create: true });
+
+		// 3. Simpan info.txt ke dalam subfolder
+		const txtHandle = await subDir.getFileHandle("info.txt", { create: true });
+		const txtWritable = await txtHandle.createWritable();
+		await txtWritable.write(infoTxt);
+		await txtWritable.close();
+
+		// 4. Simpan foto menjadi foto.jpg, foto2.jpg, foto3.jpg
+		for (let i = 0; i < Math.min(fotoFiles.length, 3); i++) {
+		  const targetName = i === 0 ? "foto.jpg" : `foto${i + 1}.jpg`;
+		  const imgHandle = await subDir.getFileHandle(targetName, { create: true });
+		  const imgWritable = await imgHandle.createWritable();
+		  await imgWritable.write(fotoFiles[i]);
+		  await imgWritable.close();
+		}
+
+		// 5. Update katalog.json di dalam folder "produk"
+		const jsonHandle = await produkDir.getFileHandle("katalog.json", { create: true });
+		const jsonWritable = await jsonHandle.createWritable();
+		await jsonWritable.write(katalogJson);
+		await jsonWritable.close();
+
+		alert(`Berhasil! Folder produk/${folderName}/, info.txt, ${fotoFiles.length} foto, dan katalog.json sudah tersimpan. Tinggal Commit & Push di GitHub Desktop.`);
+	  } catch (err) {
+		if (err.name !== "AbortError") {
+		  alert("Gagal menyimpan: " + err.message);
+		}
+	  }
+	}
   </script>
 </body>
 </html>
