@@ -1,6 +1,8 @@
 NAMA: Komik One Piece - Edisi (61 s/d 74)
 KATEGORI: Komik
 HARGA: 15000
+HARGA_ASLI: 35000
+STOK: 14
 TAHUN: 1997 
 KONDISI: Bekas - Berfungsi Normal (Elex Media Komputindo)
 DESKRIPSI: Komik jepang dOne Piece ditulis dan diilustrasikan oleh Eiichiro Oda, dan pertama kali terbit di majalah Weekly Shōnen Jump milik Shueisha pada 22 Juli 1997 (sebagian catatan tanggal cetak/distribusi juga menyebut awal Agustus 1997 untuk edisi terkait), sinopsis:  Mengikuti petualangan Monkey D. Luffy (manusia karet akibat Buah Iblis) bersama Bajak Laut Topi Jerami menelusuri Grand Line demi menemukan harta karun "One Piece" dan menjadi Raja Bajak Laut.
